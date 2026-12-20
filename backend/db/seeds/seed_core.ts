@@ -33,7 +33,7 @@ async function seedCore(): Promise<void> {
         'ZEYLANRO Travels',
         'zeylanro-travels',
         'hello@zeylanro.com',
-        '+94770000000',
+        '+94742056697',
         'Colombo, Sri Lanka',
         'USD',
       ]

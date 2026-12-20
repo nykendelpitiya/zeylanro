@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
-import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
-import './globals.css';
+import { Cinzel, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { cn } from '@/lib/utils';
+import './globals.css';
+
+const cinzel = Cinzel({
+  variable: '--font-brand',
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  display: 'swap',
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
@@ -28,10 +36,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={cn('h-full antialiased font-sans', plusJakarta.variable, playfair.variable)}
+      suppressHydrationWarning
+      className={cn(
+        'h-full antialiased font-sans',
+        plusJakarta.variable,
+        playfair.variable,
+        cinzel.variable
+      )}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );
