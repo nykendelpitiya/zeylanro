@@ -4,10 +4,6 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { ImageIcon } from 'lucide-react';
 
-/**
- * Dedicated PNG logo slot.
- * Renders frontend/public/images/zeylanro-logo.png via next/image with priority loading.
- */
 export function BrandLogoSlot() {
   const [hasError, setHasError] = useState(false);
 

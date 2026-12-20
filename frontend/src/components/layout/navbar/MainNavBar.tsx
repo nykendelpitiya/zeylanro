@@ -3,9 +3,6 @@ import { MobileNavDrawer } from './MobileNavDrawer';
 import { NavMenuItem } from './NavMenuItem';
 import { NavSearchButton } from './NavSearchButton';
 
-/**
- * Tier 3: Sticky maroon navigation bar combining mobile drawer, desktop nav, and search.
- */
 export function MainNavBar() {
   return (
     <div className="sticky top-0 z-40 bg-brand text-white shadow-sm">

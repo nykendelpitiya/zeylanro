@@ -3,9 +3,6 @@ import { SocialIconLinks } from '@/components/common/SocialIconLinks';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { SITE_CONTACT, SOCIAL_LINKS } from './nav-links';
 
-/**
- * Tier 1: Top maroon utility bar with contact details, social icons, and theme switch.
- */
 export function TopUtilityBar() {
   return (
     <div className="bg-brand text-white">

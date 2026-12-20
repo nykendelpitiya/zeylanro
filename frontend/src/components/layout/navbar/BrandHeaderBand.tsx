@@ -1,9 +1,6 @@
 import Link from 'next/link';
 import { BrandLogoSlot } from './BrandLogoSlot';
 
-/**
- * Tier 2: Centered crisp white/dark brand band with PNG logo, Cinzel title, and tagline.
- */
 export function BrandHeaderBand() {
   return (
     <div className="border-b border-border bg-background transition-colors">

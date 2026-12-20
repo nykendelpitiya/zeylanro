@@ -4,9 +4,6 @@ interface ActiveCrestIndicatorProps {
   active: boolean;
 }
 
-/**
- * Signature luxury active tab indicator: tapered gold horizon bar + sculpted gold diamond crest.
- */
 export function ActiveCrestIndicator({ active }: ActiveCrestIndicatorProps) {
   return (
     <>
