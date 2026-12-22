@@ -121,6 +121,7 @@
   --font-serif: var(--font-playfair);
   --font-heading: var(--font-playfair);
   --font-brand: var(--font-brand);
+  --font-script: var(--font-script);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -134,9 +135,233 @@ html {
   scroll-behavior: smooth;
 }
 
+/* 6 Smooth GPU-Accelerated Revolution-Style Multi-Slot & 3D Hero Transitions */
+@keyframes rev-box-tile {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, -16px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rev-slice-down {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-slice-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-blind-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-blind-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rev-3d-flip-panel {
+  0% {
+    opacity: 0;
+    transform: rotateY(-88deg) translateZ(0);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateZ(0);
+  }
+}
+
+@keyframes rev-3d-cube-in {
+  0% {
+    opacity: 0;
+    transform: perspective(1600px) translate3d(32%, 0, -140px) rotateY(36deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+@keyframes rev-zoom-column {
+  0% {
+    opacity: 0;
+    transform: scale3d(1.14, 1.14, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+/* 3D Luxury Travel Atlas Page-Turn Transitions (Popular Destinations) */
+@keyframes atlas-page-turn-next {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg) translateZ(1px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+  45% {
+    opacity: 1;
+    box-shadow: -18px 14px 34px rgba(0, 0, 0, 0.22);
+  }
+  82% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-104deg) translateZ(1px);
+    box-shadow: -28px 16px 40px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@keyframes atlas-page-turn-prev {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg) translateZ(1px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+  45% {
+    opacity: 1;
+    box-shadow: 18px 14px 34px rgba(0, 0, 0, 0.22);
+  }
+  82% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(104deg) translateZ(1px);
+    box-shadow: 28px 16px 40px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@keyframes atlas-page-reveal {
+  0% {
+    opacity: 0.88;
+    transform: scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes atlas-page-fold-shadow {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Bespoke Rotating Compass Seal & Gliding Gold Plumb-Line (Hero Scroll Cue) */
+@keyframes scroll-glide {
+  0%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-glide {
+  animation: scroll-glide 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-atlas-turn-next {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: atlas-page-turn-next 720ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.animate-atlas-turn-prev {
+  transform-origin: right center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: atlas-page-turn-prev 720ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.animate-atlas-reveal {
+  will-change: transform, opacity;
+  animation: atlas-page-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-atlas-fold-shadow {
+  animation: atlas-page-fold-shadow 720ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atlas-turn-next,
+  .animate-atlas-turn-prev,
+  .animate-atlas-reveal,
+  .animate-atlas-fold-shadow {
+    animation-duration: 150ms !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground font-sans;
