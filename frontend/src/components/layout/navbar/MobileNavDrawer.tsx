@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
+import { CurrencySelector, LanguageSelector } from '@/components/preferences';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -79,10 +80,15 @@ export function MobileNavDrawer() {
           ))}
         </nav>
 
-        {/* Sticky Bottom CTA + Contact Card */}
+        {/* Sticky Bottom CTA + Preferences + Contact Card */}
         <div className="mt-auto bg-surface/60 dark:bg-card">
           <Separator />
           <div className="p-4 space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <CurrencySelector variant="drawer" />
+              <LanguageSelector variant="drawer" />
+            </div>
+
             <Button
               render={<Link href="/planner" onClick={() => setOpen(false)} />}
               nativeButton={false}

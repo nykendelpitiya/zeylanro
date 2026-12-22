@@ -5,9 +5,12 @@ import Image from 'next/image';
 
 const FOOTER_BANNER_SOURCES = [
   '/images/footer-banner.webp',
-  '/images/footer-banner.jpg',
-  '/images/footer-banner.png',
-] as const;
+  ] as const;
+
+const FOOTER_BANNER_DIMENSIONS = {
+  width: 1920,
+  height: 600,
+} as const;
 
 
 export function FooterBannerImage() {
@@ -27,9 +30,11 @@ export function FooterBannerImage() {
     <Image
       src={currentSrc}
       alt="Scenic Sri Lanka landscape"
-      fill
+      width={FOOTER_BANNER_DIMENSIONS.width}
+      height={FOOTER_BANNER_DIMENSIONS.height}
+      quality={90}
       sizes="100vw"
-      className="object-cover object-center"
+      className="absolute inset-0 h-full w-full object-cover object-center"
       onError={() => setSourceIndex((prev) => prev + 1)}
     />
   );

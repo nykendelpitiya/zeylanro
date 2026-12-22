@@ -39,13 +39,13 @@ export function FooterBottomBar() {
           </p>
         </div>
 
-        {/* Right: Transparent PNG Emblem */}
-        <div className="relative h-10 w-24 shrink-0 opacity-90">
+        {/* Right: Transparent PNG Emblem (matching navbar logo size) */}
+        <div className="relative h-12 w-28 shrink-0 opacity-95 sm:h-16 sm:w-40">
           <Image
             src="/images/zeylanro-logo.png"
             alt="ZEYLANRO Travels Emblem"
             fill
-            sizes="96px"
+            sizes="(max-width: 640px) 112px, 160px"
             className="object-contain"
           />
         </div>
