@@ -1,8 +1,13 @@
-export default function DashboardPage() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="font-serif text-3xl font-bold text-brand dark:text-[#f29ea7]">Agency Portal</h1>
-      <p className="mt-2 text-muted-foreground">Role-based Travel Agency Management Dashboard will be built in the Auth &amp; Dashboard feature branches.</p>
-    </section>
-  );
+import type { Route } from 'next';
+import { redirect } from 'next/navigation';
+import { ROLE_DASHBOARD_PATHS } from '@zeylanro/shared';
+import { requireServerSession } from '@/lib/server-auth';
+
+/**
+ * Root /dashboard route automatically redirects authenticated staff
+ * to their dedicated role-specific dashboard.
+ */
+export default async function DashboardRootRedirectPage() {
+  const user = await requireServerSession();
+  redirect(ROLE_DASHBOARD_PATHS[user.role] as Route);
 }

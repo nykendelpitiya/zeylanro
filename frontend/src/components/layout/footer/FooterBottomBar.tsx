@@ -8,21 +8,11 @@ export function FooterBottomBar() {
   return (
     <div className="border-t border-white/10 bg-[#0d0405]">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-7 sm:px-6 lg:flex-row lg:px-8">
-        {/* Left: Sculpted Brand Wordmark */}
-        <Link href="/" className="shrink-0 text-center lg:text-left">
-          <span className="block font-brand text-xl font-bold tracking-[0.16em] text-white uppercase">
-            ZEYLANRO
-          </span>
-          <span className="block text-[9px] font-medium tracking-[0.22em] text-[#fce7a2]/80 uppercase">
-            Sri Lanka Travels
-          </span>
-        </Link>
-
-        {/* Center: Utility Links + Copyright */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
+        {/* Left: Utility Links + Copyright (Centered on mobile/iPad, Left-aligned on desktop) */}
+        <div className="flex flex-col items-center gap-2.5 text-center lg:items-start lg:text-left">
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/75"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/75 lg:justify-start"
           >
             {FOOTER_BOTTOM_LINKS.map((link) => (
               <Link
@@ -39,16 +29,20 @@ export function FooterBottomBar() {
           </p>
         </div>
 
-        {/* Right: Transparent PNG Emblem (matching navbar logo size) */}
-        <div className="relative h-12 w-28 shrink-0 opacity-95 sm:h-16 sm:w-40">
+        {/* Right: Combined SVG Brand Logo */}
+        <Link
+          href="/"
+          aria-label="ZEYLANRO Travels Home"
+          className="shrink-0 opacity-95 transition-opacity hover:opacity-100"
+        >
           <Image
-            src="/images/zeylanro-logo.png"
-            alt="ZEYLANRO Travels Emblem"
-            fill
-            sizes="(max-width: 640px) 112px, 160px"
-            className="object-contain"
+            src="/images/zeylanro-logo.svg"
+            alt="ZEYLANRO Travels Logo"
+            width={360}
+            height={72}
+            className="h-12 w-auto max-w-[230px] object-contain sm:h-14 sm:max-w-[280px]"
           />
-        </div>
+        </Link>
       </div>
     </div>
   );

@@ -88,5 +88,4 @@ export const FOOTER_BOTTOM_LINKS: readonly FooterLinkItem[] = [
   { label: 'Destinations', href: '/destinations' },
   { label: 'Our Fleet', href: '/fleet' },
   { label: 'Contact Us', href: '/contact' },
-  { label: 'Agency Portal', href: '/dashboard' },
 ] as const;

@@ -18,7 +18,10 @@ export function HeroEditorialCaption() {
             <span className="block font-serif text-2xl font-bold leading-[1.08] tracking-tight text-white sm:whitespace-nowrap sm:text-4xl md:text-5xl lg:text-[54px]">
               Timeless Island Journeys.
             </span>
-            <span className="mt-0.5 block font-script text-3xl font-bold leading-[1.12] text-[#f5c542] drop-shadow-[0_3px_14px_rgba(0,0,0,0.6)] sm:text-5xl md:text-[56px] lg:text-[62px]">
+            <span
+              style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+              className="mt-0.5 block font-script text-3xl font-bold leading-[1.12] text-[#f5c542] drop-shadow-[0_3px_14px_rgba(0,0,0,0.6)] sm:text-5xl md:text-[56px] lg:text-[62px]"
+            >
               Experience True Ceylon.
             </span>
           </h1>
