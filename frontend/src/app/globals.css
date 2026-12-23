@@ -120,8 +120,8 @@
   --font-sans: var(--font-plus-jakarta);
   --font-serif: var(--font-playfair);
   --font-heading: var(--font-playfair);
-  --font-brand: var(--font-brand);
-  --font-script: var(--font-script);
+  --font-brand: var(--font-cinzel);
+  --font-script: var(--font-dancing-script);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -133,6 +133,15 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@layer utilities {
+  .font-script {
+    font-family: var(--font-dancing-script), 'Dancing Script', cursive;
+  }
+  .font-brand {
+    font-family: var(--font-cinzel), 'Cinzel', serif;
+  }
 }
 
 /* 6 Smooth GPU-Accelerated Revolution-Style Multi-Slot & 3D Hero Transitions */

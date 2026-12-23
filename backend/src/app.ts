@@ -7,6 +7,7 @@ import type { ApiSuccessResponse, HealthStatus } from '@zeylanro/shared';
 import { env } from './config/env';
 import { checkDatabaseConnection } from './config/db';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
+import { authRouter } from './modules/auth/auth.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -42,6 +43,8 @@ export function createApp(): Express {
     };
     res.status(db.connected ? 200 : 503).json(payload);
   });
+
+  app.use('/api/auth', authRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

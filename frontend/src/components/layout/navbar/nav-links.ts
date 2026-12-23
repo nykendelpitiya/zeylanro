@@ -57,10 +57,6 @@ export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
     label: 'Contact Us',
     href: '/contact',
   },
-  {
-    label: 'Agency Portal',
-    href: '/dashboard',
-  },
 ] as const;
 
 export const SITE_CONTACT = {

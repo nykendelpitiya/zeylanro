@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import './globals.css';
 
 const cinzel = Cinzel({
-  variable: '--font-brand',
+  variable: '--font-cinzel',
   subsets: ['latin'],
   weight: ['600', '700', '800'],
   display: 'swap',
@@ -31,7 +31,7 @@ const playfair = Playfair_Display({
 });
 
 const dancingScript = Dancing_Script({
-  variable: '--font-script',
+  variable: '--font-dancing-script',
   subsets: ['latin'],
   weight: ['600', '700'],
   display: 'swap',
