@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
-interface OpenMeteoResponse {
-  current?: {
-    temperature_2m?: number;
-    weather_code?: number;
-  };
-}
+const openMeteoResponseSchema = z.object({
+  current: z
+    .object({
+      temperature_2m: z.number().optional(),
+      weather_code: z.number().optional(),
+    })
+    .optional(),
+});
 
 export interface LiveWeatherPayload {
   temperatureC: number | null;
@@ -18,7 +21,7 @@ const COLOMBO_WEATHER_URL =
 
 /**
  * Fetches real-time Colombo, Sri Lanka temperature & weather code from Open-Meteo.
- * Cached on the server for 10 minutes (revalidate: 600) for fast responses.
+ * Validates the external API payload at runtime with Zod and caches for 10 minutes.
  */
 export async function GET(): Promise<NextResponse<LiveWeatherPayload>> {
   try {
@@ -33,19 +36,19 @@ export async function GET(): Promise<NextResponse<LiveWeatherPayload>> {
       );
     }
 
-    const data = (await response.json()) as OpenMeteoResponse;
-    const temperatureC =
-      typeof data.current?.temperature_2m === 'number'
-        ? data.current.temperature_2m
-        : null;
-    const weatherCode =
-      typeof data.current?.weather_code === 'number'
-        ? data.current.weather_code
-        : null;
+    const raw: unknown = await response.json();
+    const parsed = openMeteoResponseSchema.safeParse(raw);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { temperatureC: null, weatherCode: null, location: 'Colombo, LK' },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({
-      temperatureC,
-      weatherCode,
+      temperatureC: parsed.data.current?.temperature_2m ?? null,
+      weatherCode: parsed.data.current?.weather_code ?? null,
       location: 'Colombo, LK',
     });
   } catch {
