@@ -1,6 +1,4 @@
-import type { ReactNode } from 'react';
-
-export default function DashboardRouteLayout({ children }: { children: ReactNode }) {
+export default function DashboardRouteLayout({ children }: LayoutProps<'/'>) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {children}

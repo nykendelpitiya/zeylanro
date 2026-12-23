@@ -37,13 +37,40 @@ const dancingScript = Dancing_Script({
   display: 'swap',
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'ZEYLANRO | Bespoke Sri Lanka Travel & Tour Management',
     template: '%s | ZEYLANRO',
   },
   description:
     'Plan transparent, tailor-made Sri Lanka journeys with ZEYLANRO. Smart Trip Planning, verified vehicle & luggage matching, and our Zero-Commission Tourist Detour Pledge.',
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: SITE_URL,
+    siteName: 'ZEYLANRO Travels',
+    title: 'ZEYLANRO | Bespoke Sri Lanka Travel & Tour Management',
+    description:
+      'Tailor-made private Sri Lanka journeys backed by verified vehicle & luggage matching, clear online quotations, and our Zero-Commission Pledge.',
+    images: [
+      {
+        url: '/images/hero-1.webp',
+        width: 1920,
+        height: 1080,
+        alt: 'ZEYLANRO Travels — Bespoke Sri Lanka Journeys',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ZEYLANRO | Bespoke Sri Lanka Travel & Tour Management',
+    description:
+      'Tailor-made private Sri Lanka journeys backed by verified vehicle & luggage matching and our Zero-Commission Pledge.',
+    images: ['/images/hero-1.webp'],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
