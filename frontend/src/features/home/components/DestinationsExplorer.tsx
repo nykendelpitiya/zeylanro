@@ -1,148 +1,201 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import type { Route } from 'next';
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
+import { CarouselArrowButton } from '@/components/common/CarouselArrowButton';
 import { EditorialLinkButton } from '@/components/common/EditorialLinkButton';
 import { Calendar, CheckCircle2, Clock } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import type { ImageAsset } from '@/types';
 import type { DestinationHighlight } from '../config/home-data';
 
 const PAGE_TURN_DURATION_MS = 720;
 
 interface DestinationsExplorerProps {
   destinations: readonly DestinationHighlight[];
-  mapImage: ImageAsset;
 }
 
-interface DestinationPageCardProps {
-  destination: DestinationHighlight;
+interface PhotoPrintFrameProps {
+  dest: DestinationHighlight;
   index: number;
   total: number;
-  className?: string;
+  isFront?: boolean;
+  tapeTiltClass?: string;
 }
 
-/**
- * Single sharp-rectangular atlas page for a Sri Lanka destination.
- */
-function DestinationPageCard({
-  destination,
+function PhotoPrintFrame({
+  dest,
   index,
   total,
-  className,
-}: DestinationPageCardProps) {
-  const href = `/destinations?q=${encodeURIComponent(destination.slug)}` as Route;
-
+  isFront = false,
+  tapeTiltClass,
+}: PhotoPrintFrameProps) {
   return (
     <div
       className={cn(
-        'group relative grid h-full grid-cols-1 overflow-hidden border border-border bg-card shadow-xs transition-all duration-300 hover:border-brand/55 hover:shadow-md sm:grid-cols-12',
-        className
+        'relative h-full w-full select-none border bg-white p-2.5 pb-10 shadow-[0_18px_42px_-16px_rgba(24,10,12,0.34)] transition-colors duration-300 dark:bg-[#1e1517] dark:shadow-[0_22px_48px_-14px_rgba(0,0,0,0.75)]',
+        isFront
+          ? 'border-border/90 hover:border-brand/70 dark:hover:border-[#f5c542]/60'
+          : 'border-border/75'
       )}
     >
-      {/* Left Photo */}
-      <div className="relative min-h-[220px] sm:col-span-5 sm:min-h-[300px]">
+      {/* Archival Masking Tape Accent */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute -top-2.5 left-1/2 z-40 h-5 w-16 -translate-x-1/2 border border-[#d6c7a8]/65 bg-[#f3ead6]/90 shadow-xs backdrop-blur-[1px] dark:border-[#f5c542]/25 dark:bg-[#3a2a24]/90',
+          tapeTiltClass
+        )}
+      />
+
+      {/* Clean Full-Bleed Photography (No Text Overlay) */}
+      <div className="relative h-full w-full overflow-hidden bg-muted">
         <AdaptiveImage
-          image={destination.image}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 300px"
-          fallbackClassName={destination.fallbackGradient}
+          image={dest.image}
+          sizes="(max-width: 640px) 245px, 310px"
+          fallbackClassName={dest.fallbackGradient}
+          className={cn(
+            'transition-transform duration-700',
+            isFront && 'hover:scale-105'
+          )}
         />
       </div>
 
-      {/* Right Editorial Info */}
-      <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
-        <div className="space-y-3.5">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-serif text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-brand dark:group-hover:text-[#f29ea7]">
-              {destination.name}
-            </h3>
-            <span className="shrink-0 pt-1 font-brand text-xs font-bold text-muted-foreground">
-              0{index + 1} / 0{total}
+      {/* Archival Print Caption Footer */}
+      <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[11px]">
+        <span className="font-serif font-semibold tracking-tight text-foreground">
+          {dest.shortName}
+        </span>
+        <span className="font-brand text-[10px] font-bold tracking-[0.18em] text-muted-foreground">
+          0{index + 1} / 0{total}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+interface DestinationEditorialCardProps {
+  destination: DestinationHighlight;
+  index: number;
+  total: number;
+  onPrev: () => void;
+  onNext: () => void;
+}
+
+function DestinationEditorialCard({
+  destination,
+  index,
+  total,
+  onPrev,
+  onNext,
+}: DestinationEditorialCardProps) {
+  const detailHref = `/destinations/${destination.slug}` as Route;
+
+  return (
+    <div className="group relative flex h-full flex-col justify-between border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:border-brand/60 hover:shadow-[0_18px_38px_-14px_rgba(123,30,40,0.24)] sm:p-8 dark:hover:border-[#f29ea7]">
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-serif text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-brand sm:text-3xl dark:group-hover:text-[#f29ea7]">
+            <Link href={detailHref}>{destination.name}</Link>
+          </h3>
+          <span className="shrink-0 pt-1.5 font-brand text-xs font-bold tracking-[0.16em] text-muted-foreground">
+            0{index + 1} / 0{total}
+          </span>
+        </div>
+
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {destination.summary}
+        </p>
+
+        {/* Quick Travel Facts */}
+        <div className="mt-6 grid grid-cols-3 gap-3 border-y border-border py-4 text-xs">
+          <div>
+            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <Clock className="size-3 text-brand dark:text-[#f29ea7]" />
+              Drive
+            </span>
+            <span className="mt-1 block font-semibold text-foreground">
+              {destination.driveFromColombo}
             </span>
           </div>
-
-          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {destination.summary}
-          </p>
-
-          {/* Quick Travel Facts Grid */}
-          <div className="grid grid-cols-3 gap-2 border-y border-border py-3 text-[11px]">
-            <div>
-              <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                <Clock className="size-3 text-brand dark:text-[#f29ea7]" />
-                Drive
-              </span>
-              <span className="mt-0.5 block font-semibold text-foreground">
-                {destination.driveFromColombo}
-              </span>
-            </div>
-            <div className="border-l border-border pl-2.5">
-              <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                <Calendar className="size-3 text-brand dark:text-[#f29ea7]" />
-                Best Time
-              </span>
-              <span className="mt-0.5 block font-semibold text-foreground">
-                {destination.bestSeason}
-              </span>
-            </div>
-            <div className="border-l border-border pl-2.5">
-              <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">
-                Ideal Stay
-              </span>
-              <span className="mt-0.5 block font-semibold text-foreground">
-                {destination.idealStay}
-              </span>
-            </div>
+          <div className="border-l border-border pl-3">
+            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <Calendar className="size-3 text-brand dark:text-[#f29ea7]" />
+              Best Time
+            </span>
+            <span className="mt-1 block font-semibold text-foreground">
+              {destination.bestSeason}
+            </span>
           </div>
-
-          {/* Signature Experiences List */}
-          <div className="space-y-2 pt-0.5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Top Highlights
-            </p>
-            <ul className="space-y-1.5 text-xs text-foreground/90">
-              {destination.highlights.map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 shrink-0 text-brand dark:text-[#f5c542]" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="border-l border-border pl-3">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Ideal Stay
+            </span>
+            <span className="mt-1 block font-semibold text-foreground">
+              {destination.idealStay}
+            </span>
           </div>
         </div>
 
-        <div className="mt-5 flex justify-center border-t border-border pt-4">
-          <EditorialLinkButton href={href}>Read more</EditorialLinkButton>
+        {/* Signature Experiences */}
+        <div className="mt-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            Top Highlights
+          </p>
+          <ul className="mt-3 space-y-2 text-xs text-foreground/90 sm:text-sm">
+            {destination.highlights.map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <CheckCircle2 className="size-4 shrink-0 text-brand dark:text-[#f5c542]" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      {/* Consistent Maroon-Gold Bottom Accent Line on Hover */}
+      {/* Bottom Actions: Read More + Signature Arrows */}
+      <div className="mt-7 flex flex-col items-center justify-between gap-4 border-t border-border pt-5 sm:flex-row">
+        <EditorialLinkButton href={detailHref}>Read more</EditorialLinkButton>
+
+        <div className="flex items-center gap-2.5">
+          <CarouselArrowButton
+            direction="prev"
+            onClick={onPrev}
+            ariaLabel="Previous destination"
+          />
+          <CarouselArrowButton
+            direction="next"
+            onClick={onNext}
+            ariaLabel="Next destination"
+          />
+        </div>
+      </div>
+
+      {/* Unified Maroon-Gold Bottom Accent Line on Hover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
       />
     </div>
   );
 }
 
 /**
- * Interactive Sri Lanka Island Atlas & Sharp Rectangular Spotlight.
- * Visitors click pins directly on the Sri Lanka map or pick a destination tab to flip pages.
+ * Interactive Scattered Photo Prints Deck with 3D Book Page-Turn Transitions.
+ * Displays naturally scattered destination prints on the left and a page-turning
+ * editorial spotlight card on the right.
  */
-export function DestinationsExplorer({
-  destinations,
-  mapImage,
-}: DestinationsExplorerProps) {
+export function DestinationsExplorer({ destinations }: DestinationsExplorerProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [leavingState, setLeavingState] = useState<{
     index: number;
     direction: 'next' | 'prev';
     turnId: number;
   } | null>(null);
-  const [mapError, setMapError] = useState(false);
   const turnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const total = destinations.length;
 
   useEffect(() => {
     return () => {
@@ -152,10 +205,11 @@ export function DestinationsExplorer({
     };
   }, []);
 
-  const handleSelectDestination = (nextIndex: number) => {
-    if (nextIndex === activeIndex) return;
+  const navigateTo = (nextIndex: number, forcedDirection?: 'next' | 'prev') => {
+    if (nextIndex === activeIndex || total === 0) return;
 
-    const direction: 'next' | 'prev' = nextIndex > activeIndex ? 'next' : 'prev';
+    const direction: 'next' | 'prev' =
+      forcedDirection ?? (nextIndex > activeIndex ? 'next' : 'prev');
 
     if (turnTimerRef.current) {
       clearTimeout(turnTimerRef.current);
@@ -174,141 +228,147 @@ export function DestinationsExplorer({
   };
 
   const active = destinations[activeIndex] ?? destinations[0];
-  if (!active) return null;
+  if (!active || total === 0) return null;
 
-  const leaving = leavingState !== null ? destinations[leavingState.index] : undefined;
+  const leaving =
+    leavingState !== null ? destinations[leavingState.index] : undefined;
+
+  const nextIndex = (activeIndex + 1) % total;
+  const thirdIndex = (activeIndex + 2) % total;
+  const prevIndex = (activeIndex - 1 + total) % total;
+
+  const handlePrev = () => navigateTo(prevIndex, 'prev');
+  const handleNext = () => navigateTo(nextIndex, 'next');
+
+  const scatteredCards = [
+    {
+      dest: destinations[thirdIndex] ?? active,
+      idx: thirdIndex,
+      direction: 'next' as const,
+      positionClass:
+        'z-10 -translate-x-14 -translate-y-10 -rotate-[14deg] scale-[0.78] opacity-80 hover:-translate-x-16 hover:-translate-y-12 hover:opacity-95 sm:-translate-x-24 sm:-translate-y-12 sm:scale-[0.82]',
+      tapeTiltClass: 'rotate-[4deg]',
+    },
+    {
+      dest: destinations[prevIndex] ?? active,
+      idx: prevIndex,
+      direction: 'prev' as const,
+      positionClass:
+        'z-20 -translate-x-16 translate-y-9 -rotate-[10deg] scale-[0.85] opacity-90 hover:-translate-x-20 hover:-rotate-[12deg] hover:opacity-100 sm:-translate-x-28 sm:translate-y-10 sm:scale-[0.88]',
+      tapeTiltClass: 'rotate-[-3deg]',
+    },
+    {
+      dest: destinations[nextIndex] ?? active,
+      idx: nextIndex,
+      direction: 'next' as const,
+      positionClass:
+        'z-20 translate-x-16 -translate-y-6 rotate-[10deg] scale-[0.86] opacity-95 hover:translate-x-20 hover:rotate-[12deg] hover:opacity-100 sm:translate-x-28 sm:-translate-y-7 sm:scale-[0.89]',
+      tapeTiltClass: 'rotate-[3deg]',
+    },
+  ];
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-8">
-      {/* Left 6 Cols: Larger Borderless Sri Lanka Map aligned to exact same height as right panel */}
-      <div className="relative flex min-h-[460px] items-center justify-center overflow-visible sm:min-h-[520px] lg:col-span-6 lg:h-[540px] lg:min-h-0">
-        {/* Soft Indian Ocean Watercolor Sea Halo */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_78%_at_50%_52%,rgba(116,196,219,0.36)_0%,rgba(156,216,232,0.22)_38%,rgba(196,234,242,0.09)_62%,transparent_80%)] dark:bg-[radial-gradient(ellipse_66%_76%_at_50%_52%,rgba(45,155,184,0.34)_0%,rgba(24,104,128,0.20)_42%,rgba(14,62,78,0.08)_64%,transparent_80%)]"
-        />
-
-        {/* Subtle Cartographic Sea Contour / Coastal Wave Rings */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 520"
-          fill="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-55 dark:opacity-45"
-        >
-          <ellipse
-            cx="200"
-            cy="270"
-            rx="128"
-            ry="198"
-            stroke="#59adc6"
-            strokeWidth="0.9"
-            strokeDasharray="4 6"
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left 6 Cols: Naturally Scattered Photo Prints + 3D Page-Turn Front Print */}
+        <div className="relative flex min-h-[410px] items-center justify-center py-8 sm:min-h-[480px] lg:col-span-6 lg:min-h-[510px]">
+          {/* Soft Warm Desk Glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 bg-[radial-gradient(ellipse_at_center,rgba(123,30,40,0.09)_0%,rgba(245,197,66,0.09)_42%,transparent_75%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(123,30,40,0.22)_0%,rgba(245,197,66,0.07)_45%,transparent_75%)]"
           />
-          <ellipse
-            cx="200"
-            cy="270"
-            rx="154"
-            ry="224"
-            stroke="#7ec2d6"
-            strokeWidth="0.7"
-            strokeOpacity="0.65"
-          />
-          <ellipse
-            cx="200"
-            cy="270"
-            rx="178"
-            ry="246"
-            stroke="#9cd2e2"
-            strokeWidth="0.6"
-            strokeOpacity="0.4"
-            strokeDasharray="2 8"
-          />
-        </svg>
 
-        <div className="relative aspect-[3/4] w-full max-w-[440px] sm:max-w-[480px] lg:h-full lg:w-auto lg:max-w-none">
-          {!mapError ? (
-            <Image
-              src={mapImage.src}
-              alt={mapImage.alt}
-              width={mapImage.width}
-              height={mapImage.height}
-              quality={90}
-              sizes="(max-width: 1024px) 480px, 540px"
-              className="h-full w-full scale-[1.16] object-contain dark:brightness-95 dark:contrast-[1.04]"
-              onError={() => setMapError(true)}
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-              Sri Lanka Map
-            </div>
-          )}
-
-          {/* Interactive Geographic Destination Pins */}
-          {destinations.map((dest, index) => {
-            const isSelected = index === activeIndex;
-            return (
+          <div className="relative h-[310px] w-[235px] sm:h-[375px] sm:w-[295px] lg:h-[395px] lg:w-[310px]">
+            {/* Scattered Background Prints (Clickable to bring forward) */}
+            {scatteredCards.map(({ dest, idx, direction, positionClass, tapeTiltClass }) => (
               <button
-                key={dest.slug}
+                key={`scatter-${dest.slug}-${idx}`}
                 type="button"
-                onClick={() => handleSelectDestination(index)}
-                aria-label={`Explore ${dest.name}`}
-                aria-pressed={isSelected}
-                style={{
-                  left: `${dest.mapPin.x}%`,
-                  top: `${dest.mapPin.y}%`,
-                }}
-                className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer outline-none"
-              >
-                {/* Pulsing ring for active destination */}
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 -m-2 animate-ping rounded-full bg-brand/40"
-                  />
+                onClick={() => navigateTo(idx, direction)}
+                aria-label={`View ${dest.name}`}
+                className={cn(
+                  'absolute inset-0 cursor-pointer text-left outline-none transition-all duration-500 ease-out',
+                  positionClass
                 )}
+              >
+                <PhotoPrintFrame
+                  dest={dest}
+                  index={idx}
+                  total={total}
+                  tapeTiltClass={tapeTiltClass}
+                />
+              </button>
+            ))}
 
-                <span
+            {/* Front Active Print with Smooth 3D Book Page-Turn Transition */}
+            <div className="relative z-30 h-full w-full [perspective:1800px]">
+              {/* Incoming Front Print */}
+              <div
+                key={`front-active-${active.slug}`}
+                className={cn(
+                  'h-full w-full -rotate-[1deg] transition-transform duration-300 hover:rotate-0',
+                  leavingState && 'animate-atlas-reveal'
+                )}
+              >
+                <PhotoPrintFrame
+                  dest={active}
+                  index={activeIndex}
+                  total={total}
+                  isFront
+                  tapeTiltClass="-rotate-[1deg]"
+                />
+              </div>
+
+              {/* Turning Outgoing Print Overlay */}
+              {leaving && leavingState && (
+                <div
+                  key={`front-leaving-${leaving.slug}-${leavingState.turnId}`}
+                  aria-hidden="true"
                   className={cn(
-                    'relative flex items-center gap-1.5 border px-2 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap shadow-sm transition-all duration-200',
-                    isSelected
-                      ? 'z-20 scale-105 border-[#f5c542] bg-brand text-white'
-                      : 'z-10 border-border bg-background/95 text-foreground hover:border-brand hover:text-brand dark:hover:text-[#f29ea7]'
+                    'pointer-events-none absolute inset-0 z-40 [transform-style:preserve-3d]',
+                    leavingState.direction === 'next'
+                      ? 'animate-atlas-turn-next'
+                      : 'animate-atlas-turn-prev'
                   )}
                 >
-                  <span
+                  <PhotoPrintFrame
+                    dest={leaving}
+                    index={leavingState.index}
+                    total={total}
+                    isFront
+                  />
+                  <div
                     className={cn(
-                      'size-1.5 rounded-full',
-                      isSelected ? 'bg-[#f5c542]' : 'bg-brand dark:bg-[#f29ea7]'
+                      'animate-atlas-fold-shadow pointer-events-none absolute inset-0',
+                      leavingState.direction === 'next'
+                        ? 'bg-gradient-to-r from-black/30 via-black/10 to-transparent'
+                        : 'bg-gradient-to-l from-black/30 via-black/10 to-transparent'
                     )}
                   />
-                  {dest.shortName}
-                </span>
-              </button>
-            );
-          })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Right 6 Cols: More Compact Spotlight Card + Selector Bar aligned to exact same height */}
-      <div className="flex flex-col justify-between gap-4 lg:col-span-6 lg:h-[540px]">
-        {/* 3D Atlas Page-Turn Stage */}
-        <div className="relative flex-1 [perspective:1800px]">
-          {/* Underlying Incoming Page */}
+        {/* Right 6 Cols: Editorial Destination Card with Synced Book Page-Turn */}
+        <div className="relative lg:col-span-6 [perspective:1800px]">
           <div
-            key={`active-${active.slug}`}
+            key={`card-active-${active.slug}`}
             className={cn('h-full', leavingState && 'animate-atlas-reveal')}
           >
-            <DestinationPageCard
+            <DestinationEditorialCard
               destination={active}
               index={activeIndex}
-              total={destinations.length}
+              total={total}
+              onPrev={handlePrev}
+              onNext={handleNext}
             />
           </div>
 
-          {/* Turning Outgoing Page Overlay */}
           {leaving && leavingState && (
             <div
-              key={`leaving-${leaving.slug}-${leavingState.turnId}`}
+              key={`card-leaving-${leaving.slug}-${leavingState.turnId}`}
               aria-hidden="true"
               className={cn(
                 'pointer-events-none absolute inset-0 z-20 [transform-style:preserve-3d]',
@@ -317,68 +377,69 @@ export function DestinationsExplorer({
                   : 'animate-atlas-turn-prev'
               )}
             >
-              <DestinationPageCard
+              <DestinationEditorialCard
                 destination={leaving}
                 index={leavingState.index}
-                total={destinations.length}
+                total={total}
+                onPrev={handlePrev}
+                onNext={handleNext}
               />
-              {/* Soft Paper Fold Shadow */}
               <div
                 className={cn(
                   'animate-atlas-fold-shadow pointer-events-none absolute inset-0',
                   leavingState.direction === 'next'
-                    ? 'bg-gradient-to-r from-black/35 via-black/10 to-transparent'
-                    : 'bg-gradient-to-l from-black/35 via-black/10 to-transparent'
+                    ? 'bg-gradient-to-r from-black/30 via-black/10 to-transparent'
+                    : 'bg-gradient-to-l from-black/30 via-black/10 to-transparent'
                 )}
               />
             </div>
           )}
         </div>
+      </div>
 
-        {/* Bottom 5-Destination Selector Bar (Horizontal swipe row on mobile, 5-col grid on tablet/desktop) */}
-        <div
-          role="tablist"
-          aria-label="Select Sri Lanka destination"
-          className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0"
-        >
-          {destinations.map((dest, index) => {
-            const isSelected = index === activeIndex;
-            return (
-              <button
-                key={dest.slug}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => handleSelectDestination(index)}
+      {/* Bottom 5-Destination Quick Selector Bar */}
+      <div
+        role="tablist"
+        aria-label="Select Sri Lanka destination"
+        className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0"
+      >
+        {destinations.map((dest, index) => {
+          const isSelected = index === activeIndex;
+          return (
+            <button
+              key={dest.slug}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => navigateTo(index)}
+              className={cn(
+                'group relative flex min-w-[116px] shrink-0 snap-start cursor-pointer flex-col items-start border px-4 py-3 text-left transition-all duration-200 sm:min-w-0',
+                isSelected
+                  ? 'border-brand bg-brand text-white shadow-xs'
+                  : 'border-border bg-card text-foreground hover:border-brand/55 hover:bg-muted/40'
+              )}
+            >
+              <span
                 className={cn(
-                  'group relative flex min-w-[104px] shrink-0 snap-start cursor-pointer flex-col items-start border px-3.5 py-3 text-left transition-all duration-200 sm:min-w-0',
-                  isSelected
-                    ? 'border-brand bg-brand text-white shadow-xs'
-                    : 'border-border bg-card text-foreground hover:border-brand/50 hover:bg-muted/50'
+                  'font-brand text-[10px] font-bold tracking-widest',
+                  isSelected ? 'text-[#fce7a2]' : 'text-muted-foreground'
                 )}
               >
-                <span
-                  className={cn(
-                    'font-brand text-[10px] font-bold tracking-widest',
-                    isSelected ? 'text-[#fce7a2]' : 'text-muted-foreground'
-                  )}
-                >
-                  0{index + 1}
-                </span>
-                <span className="mt-0.5 text-xs font-semibold tracking-wide">
-                  {dest.shortName}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute inset-x-0 bottom-0 h-0.5 transition-all duration-200',
-                    isSelected ? 'bg-[#f5c542]' : 'bg-transparent group-hover:bg-brand/40'
-                  )}
-                />
-              </button>
-            );
-          })}
-        </div>
+                0{index + 1}
+              </span>
+              <span className="mt-0.5 text-xs font-semibold tracking-wide sm:text-sm">
+                {dest.shortName}
+              </span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute inset-x-0 bottom-0 h-0.5 transition-all duration-200',
+                  isSelected ? 'bg-[#f5c542]' : 'bg-transparent group-hover:bg-brand/40'
+                )}
+              />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

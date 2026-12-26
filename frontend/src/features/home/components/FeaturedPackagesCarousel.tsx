@@ -72,13 +72,13 @@ export function FeaturedPackagesCarousel({
     <div>
       {/* Horizontal Sliding Viewport:
           Mobile: 1 full card centered + adjacent cards peeking on both sides (--visible: 1.48, --center-shift: 0.24)
-          Tablet/Desktop: 2 -> 3 -> 4 cards cleanly aligned */}
+          Tablet/Desktop: 2 -> 3 cards matching the exact card width of the main /packages page */}
       <div
-        className="-mx-4 overflow-hidden py-1 [--center-shift:0.24] [--visible:1.48] sm:mx-0 sm:[--center-shift:0] sm:[--visible:2] md:[--visible:3] lg:[--visible:4]"
+        className="-mx-4 overflow-hidden py-1 [--center-shift:0.24] [--visible:1.48] sm:mx-0 sm:[--center-shift:0] sm:[--visible:2] lg:[--visible:3]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="-mx-2.5">
+        <div className="-mx-3.5">
           <div
             onTransitionEnd={handleTransitionEnd}
             style={
@@ -98,38 +98,38 @@ export function FeaturedPackagesCarousel({
             {slides.map((pkg, idx) => (
               <div
                 key={`${pkg.id}-${idx}`}
-                className="w-[calc(100%/var(--visible))] shrink-0 px-2.5"
+                className="w-[calc(100%/var(--visible))] shrink-0 px-3.5"
               >
                 <article className="group relative flex h-full flex-col overflow-hidden rounded-t-[9999px] rounded-b-xl border border-brand/25 bg-brand text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#f5c542]/80 hover:shadow-lg">
                   {/* Full-Arch Top Photo */}
-                  <div className="relative h-52 w-full overflow-hidden rounded-t-[9999px] bg-[#1a0709] sm:h-56">
+                  <div className="relative h-56 w-full overflow-hidden rounded-t-[9999px] bg-[#1a0709] sm:h-60">
                     <AdaptiveImage
                       image={pkg.image}
-                      sizes="(max-width: 640px) 70vw, (max-width: 1024px) 33vw, 25vw"
+                      sizes="(max-width: 640px) 70vw, (max-width: 1024px) 50vw, 33vw"
                       fallbackClassName={pkg.fallbackGradient}
                       className="transition-transform duration-700 ease-out group-hover:scale-105"
                     />
 
                     {/* Frosted Dark Bottom Metadata Bar */}
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/55 px-3.5 py-2 text-[10px] font-medium text-white backdrop-blur-xs">
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                        <Calendar className="size-3 shrink-0 text-[#f5c542]" />
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/55 px-4 py-2 text-[11px] font-medium text-white backdrop-blur-xs">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Calendar className="size-3.5 shrink-0 text-[#f5c542]" />
                         {pkg.duration}
                       </span>
                       <span className="inline-flex items-center gap-1 whitespace-nowrap text-white/95">
-                        <MapPin className="size-3 shrink-0 text-[#f5c542]" />
+                        <MapPin className="size-3.5 shrink-0 text-[#f5c542]" />
                         {pkg.stops.length} Stops
                       </span>
                     </div>
                   </div>
 
                   {/* Deep Maroon Theme Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                    <div className="space-y-2">
-                      <h3 className="font-serif text-base font-bold leading-snug text-white transition-colors group-hover:text-[#fce7a2] sm:text-lg">
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                    <div className="space-y-2.5">
+                      <h3 className="font-serif text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#fce7a2] sm:text-xl">
                         {pkg.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-white/85">
+                      <p className="text-xs leading-relaxed text-white/85 sm:text-[13px]">
                         {pkg.summary}
                       </p>
                     </div>
@@ -153,7 +153,7 @@ export function FeaturedPackagesCarousel({
                       </div>
 
                       <EditorialLinkButton href={pkg.href} tone="on-dark">
-                        Book Now
+                        Read More
                       </EditorialLinkButton>
                     </div>
                   </div>

@@ -7,6 +7,7 @@ export type DashboardNavIconKey =
   | 'quotations'
   | 'bookings'
   | 'customers'
+  | 'destinations'
   | 'packages'
   | 'fleet'
   | 'expenses'
@@ -74,13 +75,22 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
     ready: false,
   },
   {
+    id: 'destinations',
+    label: 'Destinations & Routes',
+    href: '/dashboard/destinations',
+    icon: 'destinations',
+    allowedRoles: ADMIN_UP,
+    section: 'Catalog & Fleet',
+    ready: true,
+  },
+  {
     id: 'packages',
-    label: 'Packages & Destinations',
-    href: '/dashboard',
+    label: 'Tour Packages CMS',
+    href: '/dashboard/packages',
     icon: 'packages',
     allowedRoles: ADMIN_UP,
     section: 'Catalog & Fleet',
-    ready: false,
+    ready: true,
   },
   {
     id: 'fleet',

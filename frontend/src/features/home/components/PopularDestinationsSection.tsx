@@ -1,10 +1,9 @@
 import { EditorialLinkButton } from '@/components/common/EditorialLinkButton';
 import { POPULAR_DESTINATIONS } from '../config/home-data';
-import { SRI_LANKA_MAP_IMAGE } from '../data';
 import { DestinationsExplorer } from './DestinationsExplorer';
 
 /**
- * Home Section 4: Interactive Sri Lanka Island Atlas & Popular Destinations (Server Component).
+ * Home Section 4: Popular Destinations — Interactive Layered Photo Deck ("Curated Prints").
  */
 export function PopularDestinationsSection() {
   return (
@@ -23,10 +22,7 @@ export function PopularDestinationsSection() {
         </EditorialLinkButton>
       </div>
 
-      <DestinationsExplorer
-        destinations={POPULAR_DESTINATIONS}
-        mapImage={SRI_LANKA_MAP_IMAGE}
-      />
+      <DestinationsExplorer destinations={POPULAR_DESTINATIONS} />
     </section>
   );
 }
