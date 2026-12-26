@@ -32,6 +32,7 @@ export {
   Sparkles,
   Star,
   Sun,
+  Tag,
   Trees,
   Users,
   Waves,

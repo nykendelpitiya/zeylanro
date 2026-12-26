@@ -8,6 +8,10 @@ import { env } from './config/env';
 import { checkDatabaseConnection } from './config/db';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { authRouter } from './modules/auth/auth.routes';
+import {
+  adminCatalogRouter,
+  publicCatalogRouter,
+} from './modules/catalog/catalog.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -45,6 +49,8 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/public', publicCatalogRouter);
+  app.use('/api/admin', adminCatalogRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

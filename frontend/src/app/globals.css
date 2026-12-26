@@ -355,12 +355,67 @@ html {
   animation: atlas-page-fold-shadow 720ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
 }
 
+/* Site-Wide Lightweight GPU Page Navigation ("Ceylon Silk Horizon Reveal") */
+@keyframes page-content-glide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes page-gold-ribbon {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(-100%, 0, 0);
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes page-silk-veil {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(-16%, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(16%, 0, 0);
+  }
+}
+
+.animate-page-content-glide {
+  will-change: transform, opacity;
+  animation: page-content-glide 780ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-page-gold-ribbon {
+  will-change: transform, opacity;
+  animation: page-gold-ribbon 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-page-silk-veil {
+  will-change: transform, opacity;
+  animation: page-silk-veil 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-atlas-turn-next,
   .animate-atlas-turn-prev,
   .animate-atlas-reveal,
-  .animate-atlas-fold-shadow {
-    animation-duration: 150ms !important;
+  .animate-atlas-fold-shadow,
+  .animate-page-content-glide,
+  .animate-page-gold-ribbon,
+  .animate-page-silk-veil {
+    animation-duration: 120ms !important;
   }
 }
 
@@ -375,4 +430,65 @@ html {
   body {
     @apply bg-background text-foreground font-sans;
   }
+}
+
+/* Signature Double-Layered Offset Square Button Style */
+.btn-architectural {
+  position: relative;
+  border: 1.5px solid var(--card);
+  box-shadow: -5px -5px 0 0 #4d1017;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+.btn-architectural:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: -3px -3px 0 0 #f5c542;
+}
+
+.btn-architectural:active:not(:disabled) {
+  transform: translate(-5px, -5px);
+  box-shadow: 0 0 0 0 #f5c542;
+}
+
+.btn-architectural-whatsapp {
+  position: relative;
+  border: 1.5px solid var(--card);
+  box-shadow: -5px -5px 0 0 #134d2f;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+.btn-architectural-whatsapp:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: -3px -3px 0 0 #0f3f26;
+}
+
+.btn-architectural-whatsapp:active:not(:disabled) {
+  transform: translate(-5px, -5px);
+  box-shadow: 0 0 0 0 #0f3f26;
+}
+
+.btn-architectural-outline {
+  position: relative;
+  box-shadow: -4px -4px 0 0 rgba(123, 30, 40, 0.16);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.btn-architectural-outline:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: -2px -2px 0 0 rgba(123, 30, 40, 0.32);
+}
+
+.btn-architectural-outline:active:not(:disabled) {
+  transform: translate(-4px, -4px);
+  box-shadow: 0 0 0 0 rgba(123, 30, 40, 0.32);
 }
