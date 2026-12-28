@@ -30,7 +30,7 @@ export function FleetPreviewSection() {
         {FLEET_PREVIEW_ITEMS.map((vehicle) => (
           <article
             key={vehicle.id}
-            className="group relative flex flex-col overflow-visible rounded-none border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand/55 hover:shadow-md"
+            className="card-architectural group flex flex-col overflow-visible"
           >
             {/* 3D Pop-Out Wrapped Ribbon Banner */}
             <div className="pointer-events-none absolute top-3.5 -left-2 z-20">
@@ -136,10 +136,10 @@ export function FleetPreviewSection() {
               </div>
             </div>
 
-            {/* Subtle Maroon-Gold Bottom Accent Line on Hover */}
-            <div
+            {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
+            <span
               aria-hidden="true"
-              className="h-0.5 w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
             />
           </article>
         ))}

@@ -31,7 +31,7 @@ export function DestinationCard({
   const topHighlights = destination.highlights.slice(0, 2);
 
   return (
-    <article className="group relative flex flex-col overflow-visible border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_18px_38px_-14px_rgba(123,30,40,0.28)] dark:hover:border-[#f29ea7]">
+    <article className="card-architectural group flex flex-col overflow-visible">
       {/* 3D Pop-Out Wrapped Ribbon Banner (shown only on All Categories view) */}
       {showCategoryRibbon && (
         <div className="pointer-events-none absolute top-3.5 -left-2 z-20">
