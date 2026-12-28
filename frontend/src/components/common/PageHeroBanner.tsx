@@ -5,6 +5,7 @@ interface PageHeroBannerProps {
   page: PageHeroKey;
   title: string;
   subtitle: string;
+  hasFloatingBar?: boolean;
 }
 
 /**
@@ -12,7 +13,12 @@ interface PageHeroBannerProps {
  * Reads image paths & dimensions from src/data/hero-banner.ts, aligns text
  * bottom-left on tablet/desktop and centered on mobile.
  */
-export function PageHeroBanner({ page, title, subtitle }: PageHeroBannerProps) {
+export function PageHeroBanner({
+  page,
+  title,
+  subtitle,
+  hasFloatingBar = false,
+}: PageHeroBannerProps) {
   const banner = PAGE_HERO_BANNERS[page];
 
   return (
@@ -31,7 +37,11 @@ export function PageHeroBanner({ page, title, subtitle }: PageHeroBannerProps) {
       />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-        <div className="flex w-full flex-col items-center px-5 pb-8 text-center sm:items-start sm:px-8 sm:pb-9 sm:text-left lg:px-12 lg:pb-11">
+        <div
+          className={`flex w-full flex-col items-center px-5 text-center sm:items-start sm:px-8 sm:text-left lg:px-12 ${
+            hasFloatingBar ? 'pb-14 sm:pb-16 lg:pb-16' : 'pb-8 sm:pb-9 lg:pb-11'
+          }`}
+        >
           <h1 className="drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             <span className="block font-serif text-2xl font-bold leading-[1.08] tracking-tight text-white sm:whitespace-nowrap sm:text-4xl md:text-5xl lg:text-[50px]">
               {title}

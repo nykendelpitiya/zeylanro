@@ -19,16 +19,6 @@ export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
     href: '/',
   },
   {
-    label: 'Tour Packages',
-    children: [
-      { label: 'All Tour Packages', href: '/packages' },
-      { label: 'Cultural & Heritage', href: '/packages?category=cultural' as Route },
-      { label: 'Misty Hill Country', href: '/packages?category=hill-country' as Route },
-      { label: 'Wildlife & Nature', href: '/packages?category=wildlife' as Route },
-      { label: 'Beaches & Wellness', href: '/packages?category=beaches' as Route },
-    ],
-  },
-  {
     label: 'Destinations',
     children: [
       { label: 'All Destinations', href: '/destinations' },
@@ -39,12 +29,22 @@ export const PUBLIC_NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
-    label: 'Smart Trip Planner',
-    href: '/planner',
+    label: 'Tour Packages',
+    children: [
+      { label: 'All Tour Packages', href: '/packages' },
+      { label: 'Cultural & Heritage', href: '/packages?category=cultural' as Route },
+      { label: 'Misty Hill Country', href: '/packages?category=hill-country' as Route },
+      { label: 'Wildlife & Nature', href: '/packages?category=wildlife' as Route },
+      { label: 'Beaches & Wellness', href: '/packages?category=beaches' as Route },
+    ],
   },
   {
-    label: 'Our Fleet',
+    label: 'Vehicles',
     href: '/fleet',
+  },
+  {
+    label: 'Smart Trip Planner',
+    href: '/planner',
   },
   {
     label: 'About Us',

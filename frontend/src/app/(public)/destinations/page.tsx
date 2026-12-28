@@ -36,8 +36,8 @@ export default async function DestinationsPage({ searchParams }: DestinationsPag
     <div>
       <PageHeroBanner
         page="destinations"
-        title="Iconic Sri Lanka Destinations"
-        subtitle="From UNESCO rock fortresses and misty tea estates to leopard-rich national parks and colonial coastal forts — vetted for authentic travel with zero commission detours."
+        title="Sri Lanka Destinations"
+        subtitle="Discover ancient cities, misty tea hills, wildlife parks, and quiet beaches across the island."
       />
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">

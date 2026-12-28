@@ -9,7 +9,8 @@
     "start": "node dist/src/server.js",
     "db:migrate": "tsx db/migrate.ts",
     "db:seed": "tsx db/seeds/seed_core.ts",
-    "db:seed:catalog": "tsx db/seeds/seed_catalog.ts"
+    "db:seed:catalog": "tsx db/seeds/seed_catalog.ts",
+    "db:seed:fleet": "tsx db/seeds/seed_fleet.ts"
   },
   "keywords": [],
   "author": "",

@@ -48,7 +48,7 @@ export default async function PackagesPage({ searchParams }: PackagesPageProps) 
       <PageHeroBanner
         page="packages"
         title="Sri Lanka Tour Packages"
-        subtitle="Every itinerary is 100% private and customizable. Prices convert automatically to your selected currency in the top bar."
+        subtitle="Private tours you can easily adjust to fit your travel dates, hotels, and pace."
       />
 
       {/* Filter Bar & Arched Package Cards Grid */}

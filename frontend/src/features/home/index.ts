@@ -1,5 +1,7 @@
 export { HeroSection } from './components/HeroSection';
 export { WelcomeSection } from './components/WelcomeSection';
+export { SignatureExperiencesSection } from './components/SignatureExperiencesSection';
+export { SeasonGuideSection } from './components/SeasonGuideSection';
 export { TourThemesSection } from './components/TourThemesSection';
 export { PopularDestinationsSection } from './components/PopularDestinationsSection';
 export { FeaturedPackagesSection } from './components/FeaturedPackagesSection';

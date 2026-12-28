@@ -1,0 +1,14 @@
+export * from './auth-images';
+export * from './destination-details';
+export * from './destination-hero-images';
+export * from './destination-images';
+export { HOME_DESTINATION_IMAGES as DESTINATION_IMAGES } from './destination-images';
+export * from './experience-images';
+export * from './fleet-images';
+export * from './hero-banner';
+export * from './hero-slides';
+export * from './journal-images';
+export * from './package-images';
+export * from './testimonial-images';
+export * from './theme-images';
+export * from './welcome-images';

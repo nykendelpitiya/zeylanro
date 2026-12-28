@@ -1,7 +1,7 @@
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
 import { EditorialLinkButton } from '@/components/common/EditorialLinkButton';
 import { TRAVEL_THEMES } from '../config/home-data';
-import { THEMES_BG_IMAGE } from '../data';
+import { THEMES_BG_IMAGE } from '@/data';
 
 /**
  * Home Section 3: Clean Expanding Travel Theme Cards (Server Component).

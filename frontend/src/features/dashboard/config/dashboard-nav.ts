@@ -95,11 +95,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'fleet',
     label: 'Fleet, Drivers & Guides',
-    href: '/dashboard',
+    href: '/dashboard/fleet',
     icon: 'fleet',
     allowedRoles: MANAGER_UP,
     section: 'Catalog & Fleet',
-    ready: false,
+    ready: true,
   },
   {
     id: 'expenses',

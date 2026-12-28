@@ -4,6 +4,7 @@ import type { TourPackageDto } from '@zeylanro/shared';
 import { EditorialLinkButton } from '@/components/common/EditorialLinkButton';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
 import { Calendar, ChevronRight, MapPin } from '@/components/icons';
+import { getTourPackageImageAsset } from '@/data';
 import { CatalogImage } from './CatalogImage';
 
 interface PackageCardProps {
@@ -17,6 +18,10 @@ interface PackageCardProps {
  */
 export function PackageCard({ pkg }: PackageCardProps) {
   const href = `/packages/${pkg.slug}` as Route;
+  const localImg = getTourPackageImageAsset(pkg.slug);
+  const resolvedSrc = pkg.coverImageUrl?.startsWith('/images/uploads/')
+    ? pkg.coverImageUrl
+    : (localImg?.src ?? pkg.coverImageUrl);
 
   const uniqueStops = Array.from(new Set(pkg.stops.map((s) => s.destinationName)));
   const visibleStops = uniqueStops.slice(0, 4);
@@ -30,8 +35,10 @@ export function PackageCard({ pkg }: PackageCardProps) {
         className="relative block h-56 w-full overflow-hidden rounded-t-[9999px] bg-[#1a0709] sm:h-60"
       >
         <CatalogImage
-          src={pkg.coverImageUrl}
-          alt={pkg.title}
+          src={resolvedSrc}
+          alt={localImg?.alt ?? pkg.title}
+          width={localImg?.width ?? 900}
+          height={localImg?.height ?? 600}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="transition-transform duration-700 ease-out group-hover:scale-105"
         />

@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Tag,
 } from '@/components/icons';
-import { getDestinationImageAsset } from '@/data/destination-images';
+import { getDestinationImageAsset, getTourPackageImageAsset } from '@/data';
 import { CatalogImage } from '@/features/catalog/components/CatalogImage';
 import { fetchPublicTourPackageBySlug } from '@/lib/catalog-api';
 
@@ -53,13 +53,20 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
       ? Math.round(pkg.originalPrice - pkg.startingPrice)
       : 0;
 
+  const localPkgImg = getTourPackageImageAsset(pkg.slug);
+  const heroSrc = pkg.coverImageUrl?.startsWith('/images/uploads/')
+    ? pkg.coverImageUrl
+    : (localPkgImg?.src ?? pkg.coverImageUrl);
+
   return (
     <article className="overflow-x-clip">
       {/* 1. Full-Bleed Hero Banner (consistent height across all non-Home pages) */}
       <div className="relative min-h-[240px] w-full overflow-hidden bg-black sm:min-h-[280px] lg:min-h-[310px]">
         <CatalogImage
-          src={pkg.coverImageUrl}
-          alt={pkg.title}
+          src={heroSrc}
+          alt={localPkgImg?.alt ?? pkg.title}
+          width={localPkgImg?.width ?? 1600}
+          height={localPkgImg?.height ?? 900}
           sizes="100vw"
           priority
         />
@@ -389,7 +396,7 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
 
                 <div className="flex flex-col gap-3.5 pt-1">
                   <Link
-                    href="/contact"
+                    href={{ pathname: '/planner', query: { package: pkg.slug } }}
                     className="btn-architectural inline-flex h-11 items-center justify-center bg-brand px-5 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-dark"
                   >
                     Request Custom Quotation

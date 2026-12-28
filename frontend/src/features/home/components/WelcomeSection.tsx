@@ -1,5 +1,5 @@
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
-import { WELCOME_IMAGES } from '../data';
+import { WELCOME_IMAGES } from '@/data';
 
 /**
  * Home Section 2: Editorial Welcome Section (Server Component).
@@ -62,12 +62,10 @@ export function WelcomeSection() {
             </h2>
 
             <p className="font-sans text-xs leading-relaxed text-white/90 sm:text-sm lg:text-[15px] lg:leading-relaxed">
-              Discover the timeless beauty of Sri Lanka with a travel partner built on complete
-              transparency, personal care, and local expertise. From ancient kingdoms and misty
-              hill-country tea trails to wild national parks and golden southern beaches,
-              ZEYLANRO crafts every journey around your pace—backed by verified vehicle &amp;
-              luggage matching, clear online quotations, and our Zero-Commission Tourist Detour
-              Pledge.
+              Explore Sri Lanka at your own pace with a local team you can trust. From ancient
+              cities and cool tea hills to wildlife parks and sunny beaches, we plan private trips
+              around your schedule — with clean vehicles that fit your bags, clear online quotes,
+              and no unwanted shop stops.
             </p>
           </div>
         </div>

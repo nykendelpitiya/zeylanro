@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 };
 
 const CONCIERGE_PROMISES = [
-  'Dedicated Colombo travel specialist replies within 12 hours',
-  '100% private A/C vehicle matched to your group & luggage',
-  'Zero-Commission Tourist Detour Pledge on every journey',
+  'Our Colombo team replies within 12 hours',
+  'Private A/C vehicle matched to your group and bags',
+  'No forced shop stops on any trip',
 ] as const;
 
 export default function ContactPage() {
@@ -26,8 +26,8 @@ export default function ContactPage() {
     <div>
       <PageHeroBanner
         page="contact"
-        title="Plan Your Sri Lanka Journey"
-        subtitle="Tell us about your travel dates, group size, and dream destinations — our Colombo specialists will curate a tailored itinerary just for you."
+        title="Contact Us"
+        subtitle="Have a question about traveling in Sri Lanka? Send us a message or chat with our Colombo team on WhatsApp."
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -41,14 +41,13 @@ export default function ContactPage() {
             <div className="p-6 sm:p-8 lg:p-10">
               <div className="mb-8 text-center sm:text-left">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
-                  Bespoke Tour Inquiry
+                  Send a Message
                 </p>
                 <h2 className="mt-1.5 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Tell Us About Your Trip
+                  How Can We Help?
                 </h2>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  Share a few details below so we can prepare an accurate, transparent
-                  quotation tailored to your travel style and group size.
+                  Fill in your details below and our team in Colombo will reply within 12 hours.
                 </p>
               </div>
 

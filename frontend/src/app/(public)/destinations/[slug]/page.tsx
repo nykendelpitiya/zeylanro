@@ -349,7 +349,7 @@ export default async function DestinationDetailPage({
                     </p>
                   </div>
                   <Link
-                    href="/contact"
+                    href={{ pathname: '/planner', query: { destination: destination.slug } }}
                     className="btn-architectural inline-flex h-11 shrink-0 items-center justify-center bg-brand px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-dark"
                   >
                     Request Quote
@@ -390,7 +390,7 @@ export default async function DestinationDetailPage({
                 </p>
               </div>
               <Link
-                href="/contact"
+                href={{ pathname: '/planner', query: { destination: destination.slug } }}
                 className="btn-architectural inline-flex h-11 shrink-0 items-center justify-center bg-brand px-7 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-brand-dark"
               >
                 Request Quote

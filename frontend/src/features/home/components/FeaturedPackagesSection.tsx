@@ -1,7 +1,7 @@
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
 import { EditorialLinkButton } from '@/components/common/EditorialLinkButton';
 import { FEATURED_PACKAGES } from '../config/home-data';
-import { PACKAGES_BG_IMAGE } from '../data';
+import { PACKAGES_BG_IMAGE } from '@/data';
 import { FeaturedPackagesCarousel } from './FeaturedPackagesCarousel';
 
 /**
@@ -27,14 +27,14 @@ export function FeaturedPackagesSection() {
         <div className="mb-12 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-end sm:text-left">
           <div className="drop-shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#fce7a2]">
-              Signature Itineraries
+              Popular Trips
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Featured Tour Packages
             </h2>
           </div>
           <EditorialLinkButton href="/packages" tone="on-dark">
-            Explore all packages
+            See All Packages
           </EditorialLinkButton>
         </div>
 

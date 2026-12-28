@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Phone } from 'lucide-react';
+import { HeroFeatureBar, type HeroFeatureBarItem } from '@/components/common/HeroFeatureBar';
 import { PageHeroBanner } from '@/components/common/PageHeroBanner';
 import {
   CheckCircle2,
   Compass,
   ShieldCheck,
-  Sparkles,
   Users,
 } from '@/components/icons';
 
@@ -16,32 +17,36 @@ export const metadata: Metadata = {
 };
 
 const PLEDGE_POINTS = [
-  'Zero unrequested spice-garden, gem-shop, or batik-factory detours.',
-  'Transparent itemized quotations showing exact vehicle, hotel, and guide allocations.',
-  'Licensed SLTDA chauffeur-guides compensated fairly — never reliant on shop commissions.',
-  'Your itinerary belongs solely to you: linger longer at a waterfall or skip any stop freely.',
+  'No unwanted stops at spice gardens, gem shops, or souvenir stores.',
+  'Clear online quotes showing your vehicle, route, and what is included.',
+  'Fairly paid, licensed local drivers who focus only on your trip.',
+  'Your day belongs to you — stay longer where you like or skip any stop.',
 ] as const;
 
-const PILLARS = [
+const PILLARS: readonly HeroFeatureBarItem[] = [
   {
     icon: Compass,
-    title: 'Local Sri Lankan Expertise',
-    body: 'Designed from our Colombo operations desk with first-hand knowledge of monsoon windows, scenic hill-country timings, and boutique stays.',
+    label: 'Colombo Team',
+    value: 'Local Knowledge',
+    detail: 'Honest advice on weather, best travel routes, and great places to stay.',
   },
   {
     icon: ShieldCheck,
-    title: 'Zero-Commission Ethics',
-    body: 'We pioneered a strict no-commission detour policy so every hour of your holiday is spent experiencing Sri Lanka, not sales rooms.',
+    label: 'Honest Travel',
+    value: 'No Shop Detours',
+    detail: 'We never take you to commission shops — your time is spent enjoying the trip.',
   },
   {
     icon: Users,
-    title: 'Private Fleet & Chauffeurs',
-    body: 'Well-maintained sedans, KDH luxury vans, and safari-ready transfers driven by courteous, English-speaking professionals.',
+    label: 'Private Rides',
+    value: 'Clean Vehicles',
+    detail: 'Well-kept cars, SUVs, and vans driven by polite, licensed local drivers.',
   },
   {
-    icon: Sparkles,
-    title: '24/7 WhatsApp Concierge',
-    body: 'From airport arrival in Katunayake to your final departure transfer, a dedicated travel coordinator monitors your journey live.',
+    icon: Phone,
+    label: 'Always Here',
+    value: '24/7 WhatsApp Support',
+    detail: 'Stay in touch with our team from airport pickup until your flight home.',
   },
 ] as const;
 
@@ -50,34 +55,13 @@ export default function AboutPage() {
     <div>
       <PageHeroBanner
         page="about"
-        title="Authentic Sri Lanka Journeys"
-        subtitle="Founded in Colombo with one clear mission: private, deeply personal journeys across Ceylon backed by honest pricing and transparent operations."
+        title="About ZEYLANRO Travels"
+        subtitle="A Colombo-based travel team offering private Sri Lanka tours with honest pricing and personal care."
+        hasFloatingBar
       />
 
-      {/* Four Pillars */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand dark:hover:border-[#f29ea7]"
-              >
-                <div className="flex size-11 items-center justify-center bg-brand/10 text-brand dark:text-[#f5c542]">
-                  <Icon className="size-5" />
-                </div>
-                <h2 className="mt-4 font-serif text-lg font-bold text-foreground">
-                  {item.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {item.body}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {/* Elevated Signature Four Pillars Bar */}
+      <HeroFeatureBar items={PILLARS} className="mb-14 lg:mb-16" />
 
       {/* Zero-Commission Pledge Section */}
       <section
@@ -88,15 +72,14 @@ export default function AboutPage() {
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
-                Our Promise To Every Guest
+                Our Promise
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold text-foreground">
-                The Zero-Commission Tourist Detour Pledge
+                No-Commission Detour Promise
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Many budget tours in Sri Lanka quietly offset low transport quotes by steering
-                travelers into commission-paying shops. ZEYLANRO formally bans this practice
-                across every driver and itinerary.
+                Many cheap tours in Sri Lanka take guests to commission shops to make extra money.
+                At ZEYLANRO, we strictly ban forced shop stops on every trip.
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <Link

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 interface CmsImageUploadFieldProps {
   label: string;
   hint?: string;
-  folder: 'destinations' | 'heroes' | 'nearby' | 'packages';
+  folder: 'destinations' | 'heroes' | 'nearby' | 'packages' | 'fleet';
   value: string;
   onChange: (url: string) => void;
   compact?: boolean;

@@ -1,6 +1,6 @@
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
 import { HOME_TESTIMONIALS } from '../config/home-data';
-import { TESTIMONIAL_IMAGES } from '../data';
+import { TESTIMONIAL_IMAGES } from '@/data';
 import { TestimonialsShowcase } from './TestimonialsShowcase';
 
 /**
@@ -19,13 +19,13 @@ export function TestimonialsSection() {
           {/* 1. Section Heading (Always top on mobile, top-left on desktop) */}
           <div className="text-center lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
-              Verified Traveler Stories
+              Guest Reviews
             </p>
             <h2
               id="testimonials-heading"
               className="mt-2 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
             >
-              Memories Crafted Across Sri Lanka
+              What Our Travelers Say
             </h2>
           </div>
 
