@@ -101,7 +101,7 @@ export function FleetShowcaseClient({ vehicles }: FleetShowcaseClientProps) {
             return (
               <article
                 key={vehicle.id}
-                className="group relative flex flex-col overflow-visible border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand/55 hover:shadow-md"
+                className="card-architectural group flex flex-col overflow-visible"
               >
                 {/* 3D Pop-Out Ribbon only on All Vehicles view */}
                 {selectedCategory === 'all' && vehicle.idealFor && (
@@ -215,10 +215,10 @@ export function FleetShowcaseClient({ vehicles }: FleetShowcaseClientProps) {
                   </div>
                 </div>
 
-                {/* Hover Bottom Maroon-Gold Accent */}
-                <div
+                {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
+                <span
                   aria-hidden="true"
-                  className="h-0.5 w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
                 />
               </article>
             );

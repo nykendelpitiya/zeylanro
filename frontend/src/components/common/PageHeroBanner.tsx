@@ -22,7 +22,7 @@ export function PageHeroBanner({
   const banner = PAGE_HERO_BANNERS[page];
 
   return (
-    <section className="relative isolate min-h-[240px] overflow-hidden border-b border-white/10 bg-[#140608] text-white sm:min-h-[280px] lg:min-h-[310px]">
+    <section className="relative isolate min-h-[300px] overflow-hidden border-b border-white/10 bg-[#140608] text-white sm:min-h-[360px] lg:min-h-[420px]">
       <CatalogImage
         src={banner.src}
         alt={banner.alt}

@@ -33,7 +33,7 @@ export default function ContactPage() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
           {/* Left 8 Cols: Luxury Multi-Section Inquiry Form */}
-          <div className="overflow-hidden border border-border/90 bg-card shadow-[0_20px_50px_-24px_rgba(24,10,12,0.22)] lg:col-span-8">
+          <div className="card-surface overflow-hidden lg:col-span-8">
             <div
               aria-hidden="true"
               className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
@@ -58,10 +58,10 @@ export default function ContactPage() {
           {/* Right 4 Cols: Sticky Colombo Concierge Sidebar */}
           <aside className="space-y-6 lg:sticky lg:top-28 lg:col-span-4">
             {/* Direct Contact Card */}
-            <div className="overflow-hidden border border-border/90 bg-card shadow-[0_16px_38px_-20px_rgba(24,10,12,0.18)]">
+            <div className="card-surface overflow-hidden">
               <div
                 aria-hidden="true"
-                className="h-[2px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
               />
               <div className="p-6">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
@@ -129,33 +129,45 @@ export default function ContactPage() {
             </div>
 
             {/* ZEYLANRO Concierge Promise Card */}
-            <div className="border border-brand/25 bg-brand/[0.04] p-6">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-brand dark:text-[#f5c542]" />
-                <h3 className="font-serif text-lg font-bold text-foreground">
-                  The ZEYLANRO Promise
-                </h3>
+            <div className="card-surface overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+              />
+              <div className="p-6">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="size-4 text-brand dark:text-[#f5c542]" />
+                  <h3 className="font-serif text-lg font-bold text-foreground">
+                    The ZEYLANRO Promise
+                  </h3>
+                </div>
+                <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-foreground/90">
+                  {CONCIERGE_PROMISES.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-brand dark:text-[#f5c542]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-foreground/90">
-                {CONCIERGE_PROMISES.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-brand dark:text-[#f5c542]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
 
             {/* Operating Hours */}
-            <div className="border border-border bg-card p-6">
-              <h3 className="font-serif text-lg font-bold text-foreground">
-                Operating Hours (Sri Lanka Time)
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Monday – Sunday: <strong className="text-foreground">08:00 – 21:00</strong>{' '}
-                (IST / UTC+5:30). Active guests in Sri Lanka receive{' '}
-                <strong className="text-foreground">24/7 emergency concierge support</strong>.
-              </p>
+            <div className="card-surface overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+              />
+              <div className="p-6">
+                <h3 className="font-serif text-lg font-bold text-foreground">
+                  Operating Hours (Sri Lanka Time)
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Monday – Sunday: <strong className="text-foreground">08:00 – 21:00</strong>{' '}
+                  (IST / UTC+5:30). Active guests in Sri Lanka receive{' '}
+                  <strong className="text-foreground">24/7 emergency concierge support</strong>.
+                </p>
+              </div>
             </div>
           </aside>
         </div>

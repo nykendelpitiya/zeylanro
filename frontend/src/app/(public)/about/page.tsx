@@ -68,8 +68,12 @@ export default function AboutPage() {
         id="pledge"
         className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24"
       >
-        <div className="border border-brand/30 bg-card p-8 sm:p-12">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="card-surface overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+          />
+          <div className="grid gap-8 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
                 Our Promise

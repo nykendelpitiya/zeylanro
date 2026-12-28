@@ -117,7 +117,7 @@ export default async function DestinationDetailPage({
   return (
     <article className="overflow-x-clip">
       {/* 1. Full-Bleed Widescreen Hero Banner (consistent height across all non-Home pages) */}
-      <div className="relative min-h-[240px] w-full overflow-hidden bg-black sm:min-h-[280px] lg:min-h-[310px]">
+      <div className="relative min-h-[300px] w-full overflow-hidden bg-black sm:min-h-[360px] lg:min-h-[420px]">
         <CatalogImage
           src={destination.heroImageUrl ?? heroImage?.src ?? cardImage?.src ?? destination.imageUrl}
           fallbackSrc={cardImage?.src ?? destination.imageUrl}
@@ -132,7 +132,7 @@ export default async function DestinationDetailPage({
           className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20"
         />
 
-        <div className="relative mx-auto flex min-h-[240px] max-w-7xl flex-col items-center justify-end px-4 pb-12 pt-8 text-center sm:min-h-[280px] sm:items-start sm:px-6 sm:text-left lg:min-h-[310px] lg:px-8">
+        <div className="relative mx-auto flex min-h-[300px] max-w-7xl flex-col items-center justify-end px-4 pb-12 pt-8 text-center sm:min-h-[360px] sm:items-start sm:px-6 sm:text-left lg:min-h-[420px] lg:px-8">
           <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs text-white/80 sm:justify-start">
             <Link href="/destinations" className="transition-colors hover:text-[#fce7a2]">
               Destinations

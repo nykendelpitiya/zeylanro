@@ -545,7 +545,7 @@ export function SeasonGuideSection() {
           </div>
 
           {/* Right 4 Cols: Clean White Hoverable Month Card with Pop-Out Right Ribbon */}
-          <div className="group relative overflow-visible border border-border/90 bg-card shadow-[0_18px_46px_-22px_rgba(24,10,12,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/55 hover:shadow-[0_24px_56px_-20px_rgba(123,30,40,0.22)] lg:col-span-4 dark:shadow-[0_20px_50px_-22px_rgba(0,0,0,0.7)]">
+          <div className="card-architectural group overflow-visible lg:col-span-4">
             {/* 3D Pop-Out Wrapped Ribbon Matching Site-Wide Vehicle & Destination Ribbons */}
             <div className="pointer-events-none absolute top-5 -right-2 z-20 flex flex-col items-end">
               <div className="relative flex items-center gap-1.5 border-y border-[#f5c542]/75 bg-gradient-to-l from-[#5e151d] via-brand to-[#8e2330] py-1.5 pr-4 pl-6 text-white shadow-[0_8px_18px_rgba(0,0,0,0.32)] [clip-path:polygon(10px_50%,0_0,100%_0,100%_100%,0_100%)]">
@@ -637,10 +637,10 @@ export function SeasonGuideSection() {
               </div>
             </div>
 
-            {/* Consistent Site-Wide Maroon-Gold Bottom Hover Accent */}
-            <div
+            {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
+            <span
               aria-hidden="true"
-              className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
             />
           </div>
         </div>

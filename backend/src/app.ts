@@ -13,6 +13,7 @@ import {
   publicCatalogRouter,
 } from './modules/catalog/catalog.routes';
 import { adminFleetRouter, publicFleetRouter } from './modules/fleet/fleet.routes';
+import { publicPlannerRouter } from './modules/planner/planner.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp(): Express {
   app.use('/api/auth', authRouter);
   app.use('/api/public', publicCatalogRouter);
   app.use('/api/public', publicFleetRouter);
+  app.use('/api/public', publicPlannerRouter);
   app.use('/api/admin', adminCatalogRouter);
   app.use('/api/admin', adminFleetRouter);
 
