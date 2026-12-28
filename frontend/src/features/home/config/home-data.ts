@@ -2,12 +2,12 @@ import type { Route } from 'next';
 import type { ImageAsset } from '@/types';
 import {
   DESTINATION_IMAGES,
-  FLEET_IMAGES,
   HERO_IMAGES,
   JOURNAL_IMAGES,
   PACKAGE_IMAGES,
   THEME_IMAGES,
-} from '../data';
+  VEHICLE_IMAGES,
+} from '@/data';
 
 export type HeroTransitionEffect =
   | 'grid-boxes'
@@ -392,6 +392,7 @@ export interface FleetPreviewItem {
   readonly id: string;
   readonly name: string;
   readonly category: string;
+  readonly notes: string;
   readonly passengers: number;
   readonly largeBags: number;
   readonly mediumBags: number;
@@ -405,59 +406,48 @@ export interface FleetPreviewItem {
 export const FLEET_PREVIEW_ITEMS: readonly FleetPreviewItem[] = [
   {
     id: 'sedan',
-    name: 'Executive Sedan',
-    category: 'Toyota Axio / Premio',
+    name: 'Private Car',
+    category: 'Toyota Premio / Axio',
+    notes: 'Best for airport pickups, solo trips, and couples.',
     passengers: 3,
     largeBags: 2,
     mediumBags: 1,
     cabinBags: 2,
     idealFor: 'Couples & Solo',
-    features: ['Dual-Zone AC', 'Wi-Fi Ready', 'Chauffeur Driven'],
-    image: FLEET_IMAGES.sedan,
+    features: ['Full A/C', 'Free Wi-Fi', 'English Driver', 'Free Water'],
+    image: VEHICLE_IMAGES['WP-CBE-4821'],
     fallbackGradient:
       'bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.22),transparent_58%),linear-gradient(155deg,#381117_0%,#140709_100%)]',
   },
   {
     id: 'suv',
-    name: 'Highland Luxury SUV',
-    category: 'Toyota Prado / Montero',
+    name: 'Luxury 4x4 SUV',
+    category: 'Toyota Prado',
+    notes: 'Strong 4x4 SUV for hill roads and mountain views.',
     passengers: 4,
     largeBags: 3,
     mediumBags: 2,
     cabinBags: 3,
     idealFor: 'Hill Country',
-    features: ['4x4 Comfort', 'Elevated View', 'USB Charging'],
-    image: FLEET_IMAGES.suv,
+    features: ['4x4 Drive', 'High View', 'Phone Charger', 'Leather Seats'],
+    image: VEHICLE_IMAGES['WP-CAP-9034'],
     fallbackGradient:
       'bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.22),transparent_58%),linear-gradient(155deg,#252d2a_0%,#120709_100%)]',
   },
   {
     id: 'kdh-van',
-    name: 'KDH High-Roof Van',
-    category: 'Toyota HiAce KDH',
+    name: 'High-Roof Van',
+    category: 'Toyota KDH Super GL',
+    notes: 'Extra headroom and luggage space for small groups.',
     passengers: 8,
     largeBags: 6,
     mediumBags: 4,
     cabinBags: 6,
     idealFor: 'Small Groups',
-    features: ['Reclining Seats', 'Dedicated Luggage Bay', 'Cool Box'],
-    image: FLEET_IMAGES.van,
+    features: ['Reclining Seats', 'Big Boot', 'Cool Box', 'Rear A/C'],
+    image: VEHICLE_IMAGES['WP-KDH-5512'],
     fallbackGradient:
       'bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.22),transparent_58%),linear-gradient(155deg,#27222b_0%,#120709_100%)]',
-  },
-  {
-    id: 'mini-coach',
-    name: 'Touring Mini Coach',
-    category: 'Toyota Coaster',
-    passengers: 18,
-    largeBags: 15,
-    mediumBags: 8,
-    cabinBags: 12,
-    idealFor: 'Large Groups',
-    features: ['PA Guide Mic', 'Overhead Racks', 'Full A/C Cabin'],
-    image: FLEET_IMAGES.coach,
-    fallbackGradient:
-      'bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.22),transparent_58%),linear-gradient(155deg,#4b151d_0%,#140709_100%)]',
   },
 ] as const;
 
@@ -477,10 +467,10 @@ export const HOME_TESTIMONIALS: readonly TestimonialItem[] = [
     name: 'Charlotte & James Thornton',
     origin: 'United Kingdom',
     travelerType: 'Foreign Tourist',
-    tripTitle: '10-Day Custom Sri Lanka Circuit',
+    tripTitle: '10-Day Custom Sri Lanka Trip',
     rating: 5,
     quote:
-      'The Smart Vehicle & Luggage Matcher was a lifesaver—our 4 large suitcases fit effortlessly in the KDH van, and the Zero-Commission Pledge meant zero awkward gem-shop detours. Easily our best trip in Asia.',
+      'All 4 of our large suitcases fit easily in the KDH van, and our driver never pushed us into tourist shops. Easily the best holiday we have had in Asia.',
   },
   {
     id: 'review-2',
@@ -490,7 +480,7 @@ export const HOME_TESTIMONIALS: readonly TestimonialItem[] = [
     tripTitle: 'Hill Country & Yala Safari',
     rating: 5,
     quote:
-      'Receiving a clear, itemized online quotation link without endless WhatsApp confusion made planning effortless. Our driver was punctual, courteous, and knew every scenic viewpoint.',
+      'Getting one clear online quote link saved us from endless messages. Our driver was always on time, polite, and showed us great viewpoints along the way.',
   },
   {
     id: 'review-3',
@@ -500,7 +490,7 @@ export const HOME_TESTIMONIALS: readonly TestimonialItem[] = [
     tripTitle: 'Family Weekend to Ella & Udawalawe',
     rating: 5,
     quote:
-      'Booked a high-roof van for our extended family trip. Everything from luggage capacity to pickup timing matched the quotation 100%.',
+      'Booked a high-roof van for our family weekend. Everything from bag space to pickup times matched our quote 100%.',
   },
 ] as const;
 
@@ -519,11 +509,11 @@ export const JOURNAL_ARTICLES: readonly JournalArticleItem[] = [
   {
     id: 'best-time-sri-lanka',
     slug: 'best-time-to-visit-sri-lanka',
-    category: 'Seasonal Guide',
+    category: 'Weather Guide',
     publishedAt: 'December 2026',
-    title: 'Best Time to Visit Sri Lanka: West & South Coast vs. East Coast Monsoon Guide',
+    title: 'Best Time to Visit Sri Lanka: South Coast vs. East Coast Guide',
     excerpt:
-      'Sri Lanka enjoys warm sunshine somewhere on the island every month of the year. Learn how the two alternating monsoon patterns shape beach days, hill-country mist, and wildlife sightings so you can time your route effortlessly.',
+      'Sri Lanka has sunny beach weather somewhere on the island every month. See which coast is best for your travel dates so you can plan your route easily.',
     image: JOURNAL_IMAGES.monsoonGuide,
     fallbackGradient:
       'bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.28),transparent_55%),linear-gradient(155deg,#6e1b24_0%,#190609_100%)]',
@@ -533,9 +523,9 @@ export const JOURNAL_ARTICLES: readonly JournalArticleItem[] = [
     slug: 'kandy-to-ella-scenic-train-chauffeur-guide',
     category: 'Route Guide',
     publishedAt: 'December 2026',
-    title: 'Kandy to Ella Scenic Train: How to Pair It Seamlessly With a Private Chauffeur',
+    title: 'Kandy to Ella Train: How to Ride Without Carrying Heavy Bags',
     excerpt:
-      'Skip carrying heavy suitcases onto the train—let your ZEYLANRO chauffeur transport your luggage ahead while you enjoy the highland viaducts.',
+      'Enjoy the famous hill-country train ride while your private driver carries your suitcases ahead and meets you at Ella station.',
     image: JOURNAL_IMAGES.trainGuide,
     fallbackGradient:
       'bg-[linear-gradient(155deg,#21382c_0%,#150709_100%)]',
@@ -545,9 +535,9 @@ export const JOURNAL_ARTICLES: readonly JournalArticleItem[] = [
     slug: 'yala-vs-udawalawe-vs-minneriya-safari',
     category: 'Wildlife',
     publishedAt: 'November 2026',
-    title: 'Yala vs. Udawalawe vs. Minneriya: Choosing the Right Sri Lanka Safari Park',
+    title: 'Yala vs. Udawalawe vs. Minneriya: Which Safari Park Should You Pick?',
     excerpt:
-      'Whether you dream of spotting elusive leopards at dawn or hundreds of wild elephants gathering by ancient reservoirs, here is how each park compares.',
+      'Want to spot leopards in the morning or see large elephant herds by the lake? Here is a simple guide to picking the right park.',
     image: JOURNAL_IMAGES.safariCompare,
     fallbackGradient:
       'bg-[linear-gradient(155deg,#4f2a13_0%,#180709_100%)]',
@@ -557,9 +547,9 @@ export const JOURNAL_ARTICLES: readonly JournalArticleItem[] = [
     slug: 'temple-etiquette-cuisine-zero-detour-travel',
     category: 'Local Tips',
     publishedAt: 'November 2026',
-    title: 'Temple Dress Codes, Authentic Rice & Curry, and Traveling Without Tourist Traps',
+    title: 'Temple Dress Codes, Local Food & Avoiding Tourist Traps',
     excerpt:
-      'Practical etiquette for sacred cultural sites, what to order at a local kitchen, and how our Zero-Commission Pledge keeps every stop genuine.',
+      'Simple tips on what to wear at temples, great Sri Lankan dishes to try, and how to enjoy your trip without commission shop stops.',
     image: JOURNAL_IMAGES.localTips,
     fallbackGradient:
       'bg-[linear-gradient(155deg,#5a1620_0%,#180609_100%)]',

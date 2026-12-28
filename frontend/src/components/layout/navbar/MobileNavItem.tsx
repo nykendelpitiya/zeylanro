@@ -24,10 +24,10 @@ function NavItemIcon({ label }: { label: string }) {
       return <Compass className={cls} />;
     case 'Destinations':
       return <MapPin className={cls} />;
+    case 'Vehicles':
+      return <Car className={cls} />;
     case 'Smart Trip Planner':
       return <RouteIcon className={cls} />;
-    case 'Our Fleet':
-      return <Car className={cls} />;
     case 'About Us':
       return <Info className={cls} />;
     case 'Contact Us':

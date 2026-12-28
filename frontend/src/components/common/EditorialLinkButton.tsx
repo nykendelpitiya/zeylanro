@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import Link from 'next/link';
-import type { Route } from 'next';
 import { ArrowRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 interface EditorialLinkButtonProps {
-  href: Route;
+  href: ComponentProps<typeof Link>['href'];
   children: ReactNode;
   tone?: 'surface' | 'on-dark';
   className?: string;

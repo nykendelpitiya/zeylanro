@@ -1,5 +1,9 @@
 import type { ImageAsset } from '@/types';
 
+/**
+ * Home page full-bleed hero slider images.
+ * Place your manual WebP images in frontend/public/images/ (recommended 1920 x 1080).
+ */
 export const HERO_IMAGES: Record<
   'hero1' | 'hero2' | 'hero3' | 'hero4' | 'hero5' | 'hero6',
   ImageAsset

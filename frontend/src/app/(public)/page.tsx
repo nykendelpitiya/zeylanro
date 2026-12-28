@@ -3,9 +3,9 @@ import {
   FeaturedPackagesSection,
   FleetPreviewSection,
   HeroSection,
-  PopularDestinationsSection,
+  SeasonGuideSection,
+  SignatureExperiencesSection,
   TestimonialsSection,
-  TourThemesSection,
   TravelJournalSection,
   WelcomeSection,
 } from '@/features/home';
@@ -21,8 +21,8 @@ export default function HomePage() {
     <>
       <HeroSection />
       <WelcomeSection />
-      <TourThemesSection />
-      <PopularDestinationsSection />
+      <SignatureExperiencesSection />
+      <SeasonGuideSection />
       <FeaturedPackagesSection />
       <FleetPreviewSection />
       <TestimonialsSection />

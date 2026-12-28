@@ -86,7 +86,7 @@ export function CatalogFilterBar({
             <div
               role="tablist"
               aria-label="Filter by trip duration"
-              className="flex snap-x snap-mandatory touch-pan-x items-center gap-1.5 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:pb-0 md:pr-0"
+              className="flex snap-x snap-mandatory touch-pan-x items-center gap-2.5 overflow-x-auto pb-1.5 pl-2 pr-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:pb-0 md:pr-0"
             >
               {DURATION_OPTIONS.map((opt) => {
                 const active = initialDuration === opt.value;
@@ -98,10 +98,10 @@ export function CatalogFilterBar({
                     aria-selected={active}
                     onClick={() => navigateWith({ duration: opt.value })}
                     className={cn(
-                      'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap border px-3.5 text-xs font-medium transition-colors',
+                      'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap px-3.5 text-xs font-semibold tracking-wide',
                       active
-                        ? 'border-brand bg-brand text-white'
-                        : 'border-border bg-background text-muted-foreground hover:border-brand hover:text-brand'
+                        ? 'btn-architectural bg-brand text-white'
+                        : 'btn-architectural-outline border border-border bg-background text-muted-foreground hover:border-brand hover:text-brand'
                     )}
                   >
                     {opt.label}
@@ -133,11 +133,11 @@ export function CatalogFilterBar({
       </div>
 
       {/* Category Filter Pills — Horizontally swipeable single row on Mobile & iPads, inline wrap on Desktop */}
-      <div className="relative pt-1">
+      <div className="relative">
         <div
           role="tablist"
           aria-label="Filter by category"
-          className="flex snap-x snap-mandatory touch-pan-x items-center gap-2 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-visible xl:pb-0 xl:pr-0"
+          className="flex snap-x snap-mandatory touch-pan-x items-center gap-3 overflow-x-auto pb-1.5 pl-2 pr-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:flex-wrap xl:overflow-visible xl:pb-0 xl:pr-0"
         >
           <button
             type="button"
@@ -145,10 +145,10 @@ export function CatalogFilterBar({
             aria-selected={!initialCategory || initialCategory === 'all'}
             onClick={() => navigateWith({ category: 'all' })}
             className={cn(
-              'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap border px-4 text-xs font-semibold tracking-wide transition-colors',
+              'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap px-4 text-xs font-semibold tracking-wide',
               !initialCategory || initialCategory === 'all'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground/80 hover:border-brand hover:text-brand'
+                ? 'btn-architectural bg-brand text-white'
+                : 'btn-architectural-outline border border-border bg-background text-foreground/80 hover:border-brand hover:text-brand'
             )}
           >
             All Categories
@@ -164,10 +164,10 @@ export function CatalogFilterBar({
                 aria-selected={active}
                 onClick={() => navigateWith({ category: cat })}
                 className={cn(
-                  'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap border px-4 text-xs font-semibold tracking-wide transition-colors',
+                  'inline-flex h-9 shrink-0 snap-start cursor-pointer items-center justify-center whitespace-nowrap px-4 text-xs font-semibold tracking-wide',
                   active
-                    ? 'border-brand bg-brand text-white'
-                    : 'border-border bg-background text-foreground/80 hover:border-brand hover:text-brand'
+                    ? 'btn-architectural bg-brand text-white'
+                    : 'btn-architectural-outline border border-border bg-background text-foreground/80 hover:border-brand hover:text-brand'
                 )}
               >
                 {CATALOG_CATEGORY_LABELS[cat]}

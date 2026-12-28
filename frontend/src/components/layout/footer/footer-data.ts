@@ -56,8 +56,8 @@ export const FOOTER_DIRECTORY_COLUMNS: readonly FooterColumnGroup[] = [
     title: 'Plan With Us',
     links: [
       { label: 'Tour Packages', href: '/packages' },
+      { label: 'Vehicles', href: '/fleet' },
       { label: 'Smart Trip Planner', href: '/planner' },
-      { label: 'Our Fleet', href: '/fleet' },
       { label: 'Detour Pledge', href: '/about#pledge' as Route },
       { label: 'Contact Us', href: '/contact' },
     ],
@@ -84,8 +84,8 @@ export const FOOTER_SOCIAL_LINKS = [
 export const FOOTER_BOTTOM_LINKS: readonly FooterLinkItem[] = [
   { label: 'About Us', href: '/about' },
   { label: 'Zero-Commission Pledge', href: '/about#pledge' as Route },
-  { label: 'Tour Packages', href: '/packages' },
   { label: 'Destinations', href: '/destinations' },
-  { label: 'Our Fleet', href: '/fleet' },
+  { label: 'Tour Packages', href: '/packages' },
+  { label: 'Vehicles', href: '/fleet' },
   { label: 'Contact Us', href: '/contact' },
 ] as const;

@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import { AdaptiveImage } from '@/components/common/AdaptiveImage';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { AUTH_PANEL_BG_IMAGE } from '../data/auth-images';
+import { AUTH_PANEL_BG_IMAGE } from '@/data';
 
 interface AuthShellProps {
   title?: string;

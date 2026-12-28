@@ -23,17 +23,17 @@ export function TravelJournalSection() {
         <div className="mb-12 flex flex-col items-center justify-between gap-4 border-b border-border pb-6 text-center sm:flex-row sm:items-end sm:text-left">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand dark:text-[#f29ea7]">
-              Sri Lanka Travel Journal
+              Travel Tips &amp; Guides
             </p>
             <h2
               id="travel-journal-heading"
               className="mt-2 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
             >
-              Stories, Routes &amp; Insider Guides
+              Helpful Sri Lanka Guides
             </h2>
           </div>
           <EditorialLinkButton href="/blog" className="sm:text-xs lg:text-sm">
-            View all articles
+            Read All Guides
           </EditorialLinkButton>
         </div>
 

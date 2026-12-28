@@ -13,7 +13,7 @@ const ALLOWED_MIME_TO_EXT: Record<string, string> = {
   'image/avif': 'avif',
 };
 
-const ALLOWED_FOLDERS = new Set(['destinations', 'heroes', 'nearby', 'packages']);
+const ALLOWED_FOLDERS = new Set(['destinations', 'heroes', 'nearby', 'packages', 'fleet']);
 
 export async function POST(request: Request) {
   const user = await getServerSessionUser();
@@ -24,9 +24,13 @@ export async function POST(request: Request) {
     );
   }
 
-  if (user.role !== 'SUPER_ADMIN' && user.role !== 'AGENCY_ADMIN') {
+  if (
+    user.role !== 'SUPER_ADMIN' &&
+    user.role !== 'AGENCY_ADMIN' &&
+    user.role !== 'MANAGER'
+  ) {
     return NextResponse.json(
-      { success: false, error: { code: 'FORBIDDEN', message: 'Admin access required.' } },
+      { success: false, error: { code: 'FORBIDDEN', message: 'Manager or Admin access required.' } },
       { status: 403 }
     );
   }
