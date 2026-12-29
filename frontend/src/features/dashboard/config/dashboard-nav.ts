@@ -95,11 +95,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'expenses',
     label: 'Expenses & Reports',
-    href: '/dashboard',
+    href: '/dashboard/expenses',
     icon: 'expenses',
     allowedRoles: MANAGER_UP,
     section: 'Finance & Admin',
-    ready: false,
+    ready: true,
   },
   {
     id: 'reviews',
