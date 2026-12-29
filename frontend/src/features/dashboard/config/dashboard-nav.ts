@@ -59,11 +59,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'bookings',
     label: 'Bookings & Trips',
-    href: '/dashboard',
+    href: '/dashboard/bookings',
     icon: 'bookings',
     allowedRoles: ALL_STAFF,
     section: 'Operations',
-    ready: false,
+    ready: true,
   },
   {
     id: 'customers',

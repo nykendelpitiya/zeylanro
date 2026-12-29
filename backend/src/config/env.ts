@@ -26,6 +26,7 @@ const envSchema = z.object({
   DEFAULT_AGENCY_SLUG: z.string().min(1).default('zeylanro-travels'),
   INQUIRY_REFERENCE_PREFIX: z.string().min(2).max(10).default('ZR'),
   QUOTE_NUMBER_PREFIX: z.string().min(2).max(10).default('ZQ'),
+  BOOKING_REFERENCE_PREFIX: z.string().min(2).max(10).default('ZB'),
   QUOTE_DEFAULT_VALID_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   INQUIRY_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(60000).default(900000),
   INQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(50).default(5),
