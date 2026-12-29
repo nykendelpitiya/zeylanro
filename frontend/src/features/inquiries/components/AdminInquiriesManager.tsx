@@ -1,14 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   REQUEST_STATUSES,
+  type BookingDto,
   type CreatedQuotationWithLinkDto,
   type InquiryDto,
   type RequestStatus,
+  type ResourceAvailabilityDto,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   Calendar,
+  CalendarCheck2,
   Car,
   Check,
   Copy,
@@ -23,6 +28,10 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  convertQuotationToBooking,
+  fetchResourceAvailability,
+} from '@/lib/bookings-api';
+import {
   createAdminQuotation,
   fetchAdminInquiries,
   fetchAdminTeamResources,
@@ -30,6 +39,21 @@ import {
   type AdminTeamResourcesDto,
 } from '@/lib/inquiries-api';
 import { cn } from '@/lib/utils';
+
+function getDefaultBookingDates(inquiry: InquiryDto): { startDate: string; endDate: string } {
+  const toIso = (d: Date) => d.toISOString().slice(0, 10);
+  if (inquiry.startDate && inquiry.endDate) {
+    return { startDate: inquiry.startDate, endDate: inquiry.endDate };
+  }
+  const base = inquiry.startDate ? new Date(`${inquiry.startDate}T00:00:00`) : new Date();
+  const days = Math.max(1, inquiry.tripDays ?? 5);
+  const end = new Date(base);
+  end.setDate(end.getDate() + days - 1);
+  return {
+    startDate: inquiry.startDate || toIso(base),
+    endDate: inquiry.endDate || toIso(end),
+  };
+}
 
 interface DraftLineItem {
   title: string;
@@ -83,6 +107,22 @@ export function AdminInquiriesManager() {
   const [createdQuote, setCreatedQuote] = useState<CreatedQuotationWithLinkDto | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Convert Quotation -> Confirmed Booking state
+  const [convertingQuoteId, setConvertingQuoteId] = useState<string | null>(null);
+  const [bookingStartDate, setBookingStartDate] = useState('');
+  const [bookingEndDate, setBookingEndDate] = useState('');
+  const [bookingVehicleId, setBookingVehicleId] = useState('');
+  const [bookingDriverId, setBookingDriverId] = useState('');
+  const [bookingGuideId, setBookingGuideId] = useState('');
+  const [bookingNotes, setBookingNotes] = useState('');
+  const [bookingAvailability, setBookingAvailability] = useState<ResourceAvailabilityDto | null>(
+    null
+  );
+  const [loadingAvailability, setLoadingAvailability] = useState(false);
+  const [convertingBooking, setConvertingBooking] = useState(false);
+  const [convertError, setConvertError] = useState<string | null>(null);
+  const [convertedBooking, setConvertedBooking] = useState<BookingDto | null>(null);
+
   const loadInquiries = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -116,7 +156,87 @@ export function AdminInquiriesManager() {
     setShowBuilder(false);
     setCreatedQuote(null);
     setCopiedLink(false);
+    setConvertingQuoteId(null);
+    setConvertError(null);
+    setConvertedBooking(null);
   }, [selected?.id]);
+
+  useEffect(() => {
+    if (!convertingQuoteId || !bookingStartDate || !bookingEndDate) return;
+    if (bookingEndDate < bookingStartDate) {
+      setBookingAvailability(null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingAvailability(true);
+    setConvertError(null);
+    void fetchResourceAvailability(bookingStartDate, bookingEndDate)
+      .then((res) => {
+        if (!cancelled) setBookingAvailability(res);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setConvertError(
+            err instanceof Error ? err.message : 'Failed to check live resource availability.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAvailability(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [convertingQuoteId, bookingStartDate, bookingEndDate]);
+
+  const openConvertPanel = (quotationId: string) => {
+    if (!selected) return;
+    if (convertingQuoteId === quotationId) {
+      setConvertingQuoteId(null);
+      return;
+    }
+    const { startDate, endDate } = getDefaultBookingDates(selected);
+    setConvertingQuoteId(quotationId);
+    setBookingStartDate(startDate);
+    setBookingEndDate(endDate);
+    setBookingVehicleId(selected.matchedVehicleId ?? '');
+    setBookingDriverId('');
+    setBookingGuideId('');
+    setBookingNotes('');
+    setConvertError(null);
+    setConvertedBooking(null);
+  };
+
+  const handleConvertToBooking = async (e: React.FormEvent, quotationId: string) => {
+    e.preventDefault();
+    if (!bookingStartDate || !bookingEndDate) {
+      setConvertError('Please choose both trip start and end dates.');
+      return;
+    }
+    if (bookingEndDate < bookingStartDate) {
+      setConvertError('Trip end date must be on or after the start date.');
+      return;
+    }
+    setConvertingBooking(true);
+    setConvertError(null);
+    try {
+      const booking = await convertQuotationToBooking(quotationId, {
+        startDate: bookingStartDate,
+        endDate: bookingEndDate,
+        vehicleId: bookingVehicleId || null,
+        driverId: bookingDriverId || null,
+        guideId: bookingGuideId || null,
+        operationalNotes: bookingNotes.trim() || undefined,
+      });
+      setConvertedBooking(booking);
+      setConvertingQuoteId(null);
+      await loadInquiries();
+    } catch (err) {
+      setConvertError(err instanceof Error ? err.message : 'Failed to convert quotation to booking.');
+    } finally {
+      setConvertingBooking(false);
+    }
+  };
 
   const openQuoteBuilder = () => {
     if (!selected) return;
@@ -341,6 +461,31 @@ export function AdminInquiriesManager() {
             </div>
           ) : (
             <>
+              {/* Newly Confirmed Booking Banner */}
+              {convertedBooking && (
+                <div className="border border-emerald-600/40 bg-emerald-50 p-5 dark:bg-emerald-950/40">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                        Booking Confirmed · {convertedBooking.bookingReference}
+                      </p>
+                      <p className="mt-1 text-xs text-emerald-900/80 dark:text-emerald-200/80">
+                        Dates ({convertedBooking.startDate} to {convertedBooking.endDate}) and assigned
+                        resources are now locked against double-booking, and a confirmation email has been
+                        sent to {convertedBooking.customerEmail}.
+                      </p>
+                    </div>
+                    <Link
+                      href="/dashboard/bookings"
+                      className="inline-flex items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white"
+                    >
+                      Open Bookings
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+
               {/* Newly Generated Private Tokenized Link Banner (Shown Once) */}
               {createdQuote && (
                 <div className="border border-emerald-600/40 bg-emerald-50 p-5 dark:bg-emerald-950/40">
@@ -496,36 +641,245 @@ export function AdminInquiriesManager() {
                 {/* Existing Quotations History */}
                 {selected.quotations.length > 0 && (
                   <div className="mt-5 border-t border-border pt-4">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Sent Quotations ({selected.quotations.length})
-                    </p>
-                    <div className="mt-2 space-y-2">
-                      {selected.quotations.map((q) => (
-                        <div
-                          key={q.id}
-                          className="flex flex-wrap items-center justify-between gap-2 border border-border bg-background/60 px-3.5 py-2.5 text-xs"
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Sent Quotations ({selected.quotations.length})
+                      </p>
+                      {selected.status === 'CONVERTED' && (
+                        <Link
+                          href="/dashboard/bookings"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
                         >
-                          <div>
-                            <span className="font-mono font-bold text-brand dark:text-[#f5c542]">
-                              {q.quoteNumber}
-                            </span>{' '}
-                            <span className="font-semibold text-foreground">{q.title}</span>
-                            {q.touristFeedback && (
-                              <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
-                                Tourist note: {q.touristFeedback}
-                              </p>
+                          <CalendarCheck2 className="size-3.5" />
+                          Converted — View in Bookings
+                          <ArrowRight className="size-3" />
+                        </Link>
+                      )}
+                    </div>
+                    <div className="mt-2 space-y-2.5">
+                      {selected.quotations.map((q) => {
+                        const isConverting = convertingQuoteId === q.id;
+                        const isAccepted = q.status === 'ACCEPTED';
+                        const canConvert =
+                          selected.status !== 'CONVERTED' &&
+                          q.status !== 'REJECTED' &&
+                          q.status !== 'EXPIRED';
+
+                        return (
+                          <div key={q.id} className="border border-border bg-background/60 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+                              <div>
+                                <span className="font-mono font-bold text-brand dark:text-[#f5c542]">
+                                  {q.quoteNumber}
+                                </span>{' '}
+                                <span className="font-semibold text-foreground">{q.title}</span>
+                                {q.touristFeedback && (
+                                  <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+                                    Tourist note: {q.touristFeedback}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <span className="font-mono font-bold text-foreground">
+                                  {q.currency} {q.totalAmount.toLocaleString()}
+                                </span>
+                                <span
+                                  className={cn(
+                                    'border px-2 py-0.5 text-[10px] font-bold uppercase',
+                                    isAccepted
+                                      ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                      : 'border-border bg-card text-foreground'
+                                  )}
+                                >
+                                  {q.status.replace('_', ' ')}
+                                </span>
+                                {canConvert && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openConvertPanel(q.id)}
+                                    className={cn(
+                                      'inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors',
+                                      isAccepted
+                                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                                        : 'border border-brand/40 bg-card text-brand hover:bg-brand hover:text-white dark:text-[#f5c542]'
+                                    )}
+                                  >
+                                    <CalendarCheck2 className="size-3.5" />
+                                    {isConverting ? 'Close' : 'Convert to Booking'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {isConverting && (
+                              <form
+                                onSubmit={(e) => void handleConvertToBooking(e, q.id)}
+                                className="border-t border-border bg-card p-4"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand dark:text-[#f5c542]">
+                                    Confirm Trip Dates &amp; Conflict-Free Resource Allocation
+                                  </p>
+                                  {loadingAvailability && (
+                                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                                      <Loader2 className="size-3 animate-spin" />
+                                      Checking live availability...
+                                    </span>
+                                  )}
+                                </div>
+
+                                {convertError && (
+                                  <div className="mt-3 border border-rose-500/40 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                                    {convertError}
+                                  </div>
+                                )}
+
+                                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                  <div>
+                                    <label className="block text-[11px] font-semibold text-foreground">
+                                      Trip Start Date *
+                                    </label>
+                                    <input
+                                      type="date"
+                                      required
+                                      value={bookingStartDate}
+                                      onChange={(e) => setBookingStartDate(e.target.value)}
+                                      className="mt-1 w-full border border-border bg-background px-3 py-2 text-xs text-foreground"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[11px] font-semibold text-foreground">
+                                      Trip End Date *
+                                    </label>
+                                    <input
+                                      type="date"
+                                      required
+                                      min={bookingStartDate}
+                                      value={bookingEndDate}
+                                      onChange={(e) => setBookingEndDate(e.target.value)}
+                                      className="mt-1 w-full border border-border bg-background px-3 py-2 text-xs text-foreground"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                  <div>
+                                    <label className="block text-[11px] font-semibold text-foreground">
+                                      Vehicle
+                                    </label>
+                                    <select
+                                      value={bookingVehicleId}
+                                      onChange={(e) => setBookingVehicleId(e.target.value)}
+                                      className="mt-1 w-full border border-border bg-background px-2.5 py-2 text-xs text-foreground"
+                                    >
+                                      <option value="">Assign later</option>
+                                      {(bookingAvailability?.vehicles ?? []).map((v) => (
+                                        <option
+                                          key={v.id}
+                                          value={v.id}
+                                          disabled={!v.available}
+                                        >
+                                          {v.name} ({v.registrationNumber})
+                                          {!v.available && v.conflict
+                                            ? ` — ${v.conflict.type === 'MAINTENANCE' ? 'Maintenance' : v.conflict.reference} (${v.conflict.startDate} to ${v.conflict.endDate})`
+                                            : ' — Available'}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[11px] font-semibold text-foreground">
+                                      Driver / Chauffeur
+                                    </label>
+                                    <select
+                                      value={bookingDriverId}
+                                      onChange={(e) => setBookingDriverId(e.target.value)}
+                                      className="mt-1 w-full border border-border bg-background px-2.5 py-2 text-xs text-foreground"
+                                    >
+                                      <option value="">Assign later</option>
+                                      {(bookingAvailability?.drivers ?? []).map((d) => (
+                                        <option
+                                          key={d.id}
+                                          value={d.id}
+                                          disabled={!d.available}
+                                        >
+                                          {d.fullName}
+                                          {!d.available && d.conflict
+                                            ? ` — ${d.conflict.reference} (${d.conflict.startDate} to ${d.conflict.endDate})`
+                                            : ' — Available'}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[11px] font-semibold text-foreground">
+                                      Tour Guide (Optional)
+                                    </label>
+                                    <select
+                                      value={bookingGuideId}
+                                      onChange={(e) => setBookingGuideId(e.target.value)}
+                                      className="mt-1 w-full border border-border bg-background px-2.5 py-2 text-xs text-foreground"
+                                    >
+                                      <option value="">No guide</option>
+                                      {(bookingAvailability?.guides ?? []).map((g) => (
+                                        <option
+                                          key={g.id}
+                                          value={g.id}
+                                          disabled={!g.available}
+                                        >
+                                          {g.fullName}
+                                          {!g.available && g.conflict
+                                            ? ` — ${g.conflict.reference} (${g.conflict.startDate} to ${g.conflict.endDate})`
+                                            : ' — Available'}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+
+                                <div className="mt-3">
+                                  <label className="block text-[11px] font-semibold text-foreground">
+                                    Operational Notes (Optional)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={bookingNotes}
+                                    onChange={(e) => setBookingNotes(e.target.value)}
+                                    placeholder="e.g. Airport pickup flight UL504 at 07:30, baby seat required..."
+                                    className="mt-1 w-full border border-border bg-background px-3 py-2 text-xs text-foreground"
+                                  />
+                                </div>
+
+                                <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setConvertingQuoteId(null)}
+                                    className="cursor-pointer border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="submit"
+                                    disabled={convertingBooking}
+                                    className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                                  >
+                                    {convertingBooking ? (
+                                      <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                      <CalendarCheck2 className="size-3.5" />
+                                    )}
+                                    {convertingBooking
+                                      ? 'Confirming...'
+                                      : 'Confirm Booking & Send Email'}
+                                  </button>
+                                </div>
+                              </form>
                             )}
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono font-bold text-foreground">
-                              {q.currency} {q.totalAmount.toLocaleString()}
-                            </span>
-                            <span className="border border-border bg-card px-2 py-0.5 text-[10px] font-bold uppercase">
-                              {q.status.replace('_', ' ')}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

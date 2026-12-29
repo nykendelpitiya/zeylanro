@@ -12,6 +12,7 @@ import {
   adminCatalogRouter,
   publicCatalogRouter,
 } from './modules/catalog/catalog.routes';
+import { adminBookingsRouter } from './modules/bookings/bookings.routes';
 import { adminFleetRouter, publicFleetRouter } from './modules/fleet/fleet.routes';
 import {
   adminInquiriesRouter,
@@ -62,6 +63,7 @@ export function createApp(): Express {
   app.use('/api/admin', adminCatalogRouter);
   app.use('/api/admin', adminFleetRouter);
   app.use('/api/admin', adminInquiriesRouter);
+  app.use('/api/admin', adminBookingsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

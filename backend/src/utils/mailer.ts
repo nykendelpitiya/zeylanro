@@ -142,19 +142,27 @@ function renderZeylanroEmail(params: {
 
           <!-- Main Body -->
           <tr>
-            <td style="padding:32px 28px 26px 28px;">
-              <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7B1E28;">
-                ${escapeHtml(params.eyebrow)}
-              </div>
-              <h1 style="margin:8px 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;line-height:1.25;color:#1F1416;">
-                ${escapeHtml(params.heading)}
-              </h1>
-              <p style="margin:0 0 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.65;color:#3A2A2D;">
-                ${escapeHtml(params.greeting)}
-              </p>
-              <p style="margin:0 0 18px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.65;color:#4F3E41;">
-                ${escapeHtml(params.intro)}
-              </p>
+            <td style="padding:36px 28px 28px 28px;">
+              <!-- Centered Welcome Block -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="text-align:center;">
+                    <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#7B1E28;">
+                      ${escapeHtml(params.eyebrow)}
+                    </div>
+                    <h1 style="margin:10px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;line-height:1.25;color:#1F1416;text-align:center;">
+                      ${escapeHtml(params.heading)}
+                    </h1>
+                    <div style="width:48px;height:2px;background-color:#C99738;margin:16px auto 18px auto;font-size:0;line-height:0;">&nbsp;</div>
+                    <p style="margin:0 0 10px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:600;line-height:1.5;color:#2C1E20;text-align:center;">
+                      ${escapeHtml(params.greeting)}
+                    </p>
+                    <p style="margin:0 auto 22px auto;max-width:480px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#4F3E41;text-align:center;">
+                      ${escapeHtml(params.intro)}
+                    </p>
+                  </td>
+                </tr>
+              </table>
 
               ${badgeHtml}
 
@@ -265,11 +273,11 @@ export async function sendInquiryNotificationEmails(params: {
         to: params.email,
         subject: `We Received Your Request (${params.referenceCode}) — ZEYLANRO Travels`,
         html: renderZeylanroEmail({
-          eyebrow: 'Booking Inquiry Confirmed',
-          heading: `Thank You, ${params.fullName}!`,
-          greeting: 'Ayubowan from Colombo,',
+          eyebrow: 'Inquiry Received',
+          heading: 'Welcome to ZEYLANRO Travels',
+          greeting: `Warm greetings, ${params.fullName}`,
           intro:
-            'We have received your Sri Lanka travel plan. Our coordinators are reviewing your route and vehicle match, and will send your personalized online quotation within 12 hours.',
+            'Thank you for planning your Sri Lanka journey with us. We have received your travel request, and our specialists are reviewing your itinerary and vehicle match. Your personalized online quotation will arrive within 12 hours.',
           badgeLabel: 'Your Booking Code',
           badgeValue: params.referenceCode,
           details: touristDetails,
@@ -386,6 +394,68 @@ export async function sendQuotationResponseAlert(params: {
     return true;
   } catch (err) {
     console.error('[Mailer] Failed to send quote response alert:', err);
+    return false;
+  }
+}
+
+export async function sendBookingConfirmationEmail(params: {
+  touristEmail: string;
+  touristName: string;
+  bookingReference: string;
+  tourTitle: string;
+  startDate: string;
+  endDate: string;
+  agreedAmount: number;
+  currency: string;
+  vehicleLabel: string | null;
+  driverLabel: string | null;
+  driverPhone: string | null;
+  guideLabel: string | null;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  if (!transporter) {
+    console.info(
+      `[Mailer] SMTP_HOST not set in .env — skipped booking confirmation email for ${params.bookingReference}.`
+    );
+    return false;
+  }
+
+  const formattedAmount = `${params.currency} ${params.agreedAmount.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+  const details: DetailRow[] = [
+    { label: 'Tour', value: params.tourTitle },
+    { label: 'Tour Dates', value: `${params.startDate} to ${params.endDate}` },
+    { label: 'Agreed Total', value: formattedAmount, highlight: true },
+    ...(params.vehicleLabel ? [{ label: 'Confirmed Vehicle', value: params.vehicleLabel }] : []),
+    ...(params.driverLabel ? [{ label: 'Your Chauffeur', value: params.driverLabel }] : []),
+    ...(params.driverPhone ? [{ label: 'Chauffeur Contact', value: params.driverPhone }] : []),
+    ...(params.guideLabel ? [{ label: 'Tour Guide', value: params.guideLabel }] : []),
+  ];
+
+  try {
+    await transporter.sendMail({
+      from: env.SMTP_FROM,
+      to: params.touristEmail,
+      subject: `Booking Confirmed (${params.bookingReference}) — ZEYLANRO Travels`,
+      html: renderZeylanroEmail({
+        eyebrow: 'Booking Confirmation',
+        heading: 'Your Sri Lanka Journey Is Confirmed',
+        greeting: `Warm greetings, ${params.touristName}`,
+        intro:
+          'Thank you for choosing ZEYLANRO Travels. Your private tour is officially confirmed, and your dedicated vehicle and chauffeur are now reserved exclusively for your travel dates. We look forward to welcoming you to Sri Lanka and crafting a memorable journey.',
+        badgeLabel: 'Booking Confirmation Code',
+        badgeValue: params.bookingReference,
+        details,
+        footerHint:
+          'Please keep your booking code and chauffeur contact details handy for airport pickup. Simply reply to this email if you need any assistance before arrival.',
+      }),
+    });
+    return true;
+  } catch (err) {
+    console.error('[Mailer] Failed to send booking confirmation email:', err);
     return false;
   }
 }
