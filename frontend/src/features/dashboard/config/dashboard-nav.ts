@@ -40,21 +40,12 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   },
   {
     id: 'requests',
-    label: 'Quotation Requests',
+    label: 'Inquiries & Quotations',
     href: '/dashboard/inquiries',
     icon: 'requests',
     allowedRoles: ALL_STAFF,
     section: 'Operations',
     ready: true,
-  },
-  {
-    id: 'quotations',
-    label: 'Quotation Builder',
-    href: '/dashboard',
-    icon: 'quotations',
-    allowedRoles: ALL_STAFF,
-    section: 'Operations',
-    ready: false,
   },
   {
     id: 'bookings',
