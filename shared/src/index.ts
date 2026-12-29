@@ -4,3 +4,4 @@ export * from './schemas/auth.schema';
 export * from './schemas/catalog.schema';
 export * from './schemas/fleet.schema';
 export * from './schemas/planner.schema';
+export * from './schemas/inquiry.schema';

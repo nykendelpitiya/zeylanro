@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CmsImageUploadField } from '@/features/catalog/components/CmsImageUploadField';
 import { apiFetch } from '@/services/api-client';
 
 interface DriversTabProps {
@@ -34,6 +35,7 @@ interface DriverFormState {
   licenseNumber: string;
   licenseExpiryDate: string;
   experienceYears: string;
+  photoUrl: string;
   status: StaffResourceStatus;
   notes: string;
 }
@@ -44,6 +46,7 @@ const EMPTY_FORM: DriverFormState = {
   licenseNumber: '',
   licenseExpiryDate: '',
   experienceYears: '5',
+  photoUrl: '',
   status: 'ACTIVE',
   notes: '',
 };
@@ -106,6 +109,7 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
       licenseNumber: d.licenseNumber,
       licenseExpiryDate: d.licenseExpiryDate,
       experienceYears: String(d.experienceYears),
+      photoUrl: d.photoUrl ?? '',
       status: d.status,
       notes: d.notes ?? '',
     });
@@ -125,6 +129,7 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
         licenseNumber: form.licenseNumber.trim(),
         licenseExpiryDate: form.licenseExpiryDate,
         experienceYears: Number(form.experienceYears) || 0,
+        photoUrl: form.photoUrl.trim() || null,
         status: form.status,
         notes: form.notes.trim() || null,
       };
@@ -297,6 +302,15 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
             </div>
           </div>
 
+          <CmsImageUploadField
+            label="Driver Portrait Photo"
+            hint="Shown on customer quotations to build trust (JPG, PNG, or WebP, max 5 MB)."
+            folder="drivers"
+            value={form.photoUrl}
+            onChange={(url) => setForm({ ...form, photoUrl: url })}
+            compact
+          />
+
           <div>
             <label className="mb-1 block text-xs font-semibold">Notes &amp; Route Specialties</label>
             <textarea
@@ -341,30 +355,43 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
               key={d.id}
               className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-serif text-base font-bold text-foreground">{d.fullName}</h3>
-                  <Badge variant="secondary" className="rounded-none text-[10px] font-semibold">
-                    {d.status.replace('_', ' ')}
-                  </Badge>
-                  {licenseBadge(d.licenseStatus, d.daysUntilExpiry)}
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="size-3" />
-                    {d.phone}
-                  </span>
-                  <span>
-                    License: <strong className="font-mono text-foreground">{d.licenseNumber}</strong>
-                  </span>
-                  <span>
-                    Expires: <strong className="font-mono text-foreground">{d.licenseExpiryDate}</strong>
-                  </span>
-                  <span>{d.experienceYears} yrs experience</span>
-                </div>
-                {d.notes && (
-                  <p className="mt-1.5 text-xs text-muted-foreground">{d.notes}</p>
+              <div className="flex min-w-0 items-start gap-3.5">
+                {d.photoUrl ? (
+                  <img
+                    src={d.photoUrl}
+                    alt={d.fullName}
+                    className="size-12 shrink-0 border border-border object-cover"
+                  />
+                ) : (
+                  <div className="flex size-12 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+                    <UserCheck className="size-5" />
+                  </div>
                 )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-serif text-base font-bold text-foreground">{d.fullName}</h3>
+                    <Badge variant="secondary" className="rounded-none text-[10px] font-semibold">
+                      {d.status.replace('_', ' ')}
+                    </Badge>
+                    {licenseBadge(d.licenseStatus, d.daysUntilExpiry)}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Phone className="size-3" />
+                      {d.phone}
+                    </span>
+                    <span>
+                      License: <strong className="font-mono text-foreground">{d.licenseNumber}</strong>
+                    </span>
+                    <span>
+                      Expires: <strong className="font-mono text-foreground">{d.licenseExpiryDate}</strong>
+                    </span>
+                    <span>{d.experienceYears} yrs experience</span>
+                  </div>
+                  {d.notes && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">{d.notes}</p>
+                  )}
+                </div>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">

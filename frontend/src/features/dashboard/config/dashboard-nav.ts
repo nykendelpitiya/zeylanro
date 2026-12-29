@@ -41,11 +41,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'requests',
     label: 'Quotation Requests',
-    href: '/dashboard',
+    href: '/dashboard/inquiries',
     icon: 'requests',
     allowedRoles: ALL_STAFF,
     section: 'Operations',
-    ready: false,
+    ready: true,
   },
   {
     id: 'quotations',

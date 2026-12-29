@@ -57,6 +57,7 @@ interface DriverRow {
   license_number: string;
   license_expiry_date: Date | string;
   experience_years: number;
+  photo_url: string | null;
   notes: string | null;
   status: StaffResourceStatus;
   created_at: Date | string;
@@ -72,6 +73,7 @@ interface TourGuideRow {
   languages: unknown;
   qualifications: string | null;
   experience_years: number;
+  photo_url: string | null;
   status: StaffResourceStatus;
   created_at: Date | string;
   updated_at: Date | string;
@@ -169,6 +171,7 @@ function mapDriverRow(row: DriverRow): DriverDto {
     licenseNumber: row.license_number,
     licenseExpiryDate: expiryDate,
     experienceYears: row.experience_years,
+    photoUrl: row.photo_url ?? null,
     notes: row.notes,
     status: row.status,
     licenseStatus,
@@ -188,6 +191,7 @@ function mapTourGuideRow(row: TourGuideRow): TourGuideDto {
     languages: toStringArray(row.languages),
     qualifications: row.qualifications,
     experienceYears: row.experience_years,
+    photoUrl: row.photo_url ?? null,
     status: row.status,
     createdAt: toIsoString(row.created_at),
     updatedAt: toIsoString(row.updated_at),
@@ -447,7 +451,7 @@ export async function deleteMaintenanceBlock(
 
 const DRIVER_COLUMNS = `
   id, agency_id, full_name, phone, license_number, license_expiry_date,
-  experience_years, notes, status, created_at, updated_at
+  experience_years, photo_url, notes, status, created_at, updated_at
 `;
 
 export async function findAdminDrivers(agencyId: string): Promise<DriverDto[]> {
@@ -483,9 +487,9 @@ export async function createDriver(
   const result = await query<DriverRow>(
     `INSERT INTO drivers (
        agency_id, full_name, phone, license_number, license_expiry_date,
-       experience_years, notes, status
+       experience_years, photo_url, notes, status
      ) VALUES (
-       $1, $2, $3, $4, $5::date, $6, $7, $8::staff_resource_status
+       $1, $2, $3, $4, $5::date, $6, $7, $8, $9::staff_resource_status
      )
      RETURNING ${DRIVER_COLUMNS}`,
     [
@@ -495,6 +499,7 @@ export async function createDriver(
       input.licenseNumber.toUpperCase(),
       input.licenseExpiryDate,
       input.experienceYears,
+      input.photoUrl || null,
       input.notes ?? null,
       input.status,
     ]
@@ -522,6 +527,7 @@ export async function updateDriver(
   if (input.licenseExpiryDate !== undefined)
     push('license_expiry_date', input.licenseExpiryDate, '::date');
   if (input.experienceYears !== undefined) push('experience_years', input.experienceYears);
+  if (input.photoUrl !== undefined) push('photo_url', input.photoUrl || null);
   if (input.notes !== undefined) push('notes', input.notes ?? null);
   if (input.status !== undefined) push('status', input.status, '::staff_resource_status');
 
@@ -554,7 +560,7 @@ export async function deleteDriver(agencyId: string, id: string): Promise<boolea
 
 const GUIDE_COLUMNS = `
   id, agency_id, full_name, phone, license_number, languages,
-  qualifications, experience_years, status, created_at, updated_at
+  qualifications, experience_years, photo_url, status, created_at, updated_at
 `;
 
 export async function findAdminTourGuides(agencyId: string): Promise<TourGuideDto[]> {
@@ -590,9 +596,9 @@ export async function createTourGuide(
   const result = await query<TourGuideRow>(
     `INSERT INTO tour_guides (
        agency_id, full_name, phone, license_number, languages,
-       qualifications, experience_years, status
+       qualifications, experience_years, photo_url, status
      ) VALUES (
-       $1, $2, $3, $4, $5::jsonb, $6, $7, $8::staff_resource_status
+       $1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9::staff_resource_status
      )
      RETURNING ${GUIDE_COLUMNS}`,
     [
@@ -603,6 +609,7 @@ export async function createTourGuide(
       JSON.stringify(input.languages),
       input.qualifications ?? null,
       input.experienceYears,
+      input.photoUrl || null,
       input.status,
     ]
   );
@@ -630,6 +637,7 @@ export async function updateTourGuide(
   if (input.qualifications !== undefined)
     push('qualifications', input.qualifications ?? null);
   if (input.experienceYears !== undefined) push('experience_years', input.experienceYears);
+  if (input.photoUrl !== undefined) push('photo_url', input.photoUrl || null);
   if (input.status !== undefined) push('status', input.status, '::staff_resource_status');
 
   if (sets.length === 0) {

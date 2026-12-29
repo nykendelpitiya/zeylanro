@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CmsImageUploadField } from '@/features/catalog/components/CmsImageUploadField';
 import { apiFetch } from '@/services/api-client';
 
 interface GuidesTabProps {
@@ -33,6 +34,7 @@ interface GuideFormState {
   languagesText: string;
   qualifications: string;
   experienceYears: string;
+  photoUrl: string;
   status: StaffResourceStatus;
 }
 
@@ -43,6 +45,7 @@ const EMPTY_FORM: GuideFormState = {
   languagesText: 'English, Sinhala',
   qualifications: '',
   experienceYears: '6',
+  photoUrl: '',
   status: 'ACTIVE',
 };
 
@@ -69,6 +72,7 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
       languagesText: g.languages.join(', '),
       qualifications: g.qualifications ?? '',
       experienceYears: String(g.experienceYears),
+      photoUrl: g.photoUrl ?? '',
       status: g.status,
     });
     setError(null);
@@ -99,6 +103,7 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
         languages,
         qualifications: form.qualifications.trim() || null,
         experienceYears: Number(form.experienceYears) || 0,
+        photoUrl: form.photoUrl.trim() || null,
         status: form.status,
       };
 
@@ -255,6 +260,15 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
             </div>
           </div>
 
+          <CmsImageUploadField
+            label="Tour Guide Portrait Photo"
+            hint="Shown on customer quotations (JPG, PNG, or WebP, max 5 MB)."
+            folder="guides"
+            value={form.photoUrl}
+            onChange={(url) => setForm({ ...form, photoUrl: url })}
+            compact
+          />
+
           <div>
             <label className="mb-1 block text-xs font-semibold">Qualifications &amp; Specialties</label>
             <textarea
@@ -299,34 +313,47 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
               key={g.id}
               className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-serif text-base font-bold text-foreground">{g.fullName}</h3>
-                  <Badge variant="secondary" className="rounded-none text-[10px] font-semibold">
-                    {g.status.replace('_', ' ')}
-                  </Badge>
-                  {g.licenseNumber && (
-                    <span className="border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-semibold">
-                      {g.licenseNumber}
+              <div className="flex min-w-0 items-start gap-3.5">
+                {g.photoUrl ? (
+                  <img
+                    src={g.photoUrl}
+                    alt={g.fullName}
+                    className="size-12 shrink-0 border border-border object-cover"
+                  />
+                ) : (
+                  <div className="flex size-12 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+                    <Award className="size-5" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-serif text-base font-bold text-foreground">{g.fullName}</h3>
+                    <Badge variant="secondary" className="rounded-none text-[10px] font-semibold">
+                      {g.status.replace('_', ' ')}
+                    </Badge>
+                    {g.licenseNumber && (
+                      <span className="border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-semibold">
+                        {g.licenseNumber}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Phone className="size-3" />
+                      {g.phone}
                     </span>
+                    <span>{g.experienceYears} yrs experience</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Globe className="size-3 text-brand dark:text-[#f29ea7]" />
+                      {g.languages.join(', ')}
+                    </span>
+                  </div>
+
+                  {g.qualifications && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">{g.qualifications}</p>
                   )}
                 </div>
-
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="size-3" />
-                    {g.phone}
-                  </span>
-                  <span>{g.experienceYears} yrs experience</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Globe className="size-3 text-brand dark:text-[#f29ea7]" />
-                    {g.languages.join(', ')}
-                  </span>
-                </div>
-
-                {g.qualifications && (
-                  <p className="mt-1.5 text-xs text-muted-foreground">{g.qualifications}</p>
-                )}
               </div>
 
               <div className="flex shrink-0 items-center gap-2">

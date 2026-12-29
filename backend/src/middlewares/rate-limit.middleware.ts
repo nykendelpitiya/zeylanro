@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import type { ApiErrorResponse } from '@zeylanro/shared';
 
 function rateLimitPayload(message: string): ApiErrorResponse {
