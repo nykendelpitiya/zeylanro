@@ -30,6 +30,8 @@ const envSchema = z.object({
   QUOTE_DEFAULT_VALID_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   INQUIRY_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(60000).default(900000),
   INQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(50).default(5),
+  REVIEW_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(60000).default(3600000),
+  REVIEW_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(20).default(2),
 
   // Automated Email Notifications (Nodemailer SMTP)
   SMTP_HOST: z.string().optional().default(''),
