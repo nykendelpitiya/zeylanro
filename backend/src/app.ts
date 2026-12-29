@@ -13,12 +13,14 @@ import {
   publicCatalogRouter,
 } from './modules/catalog/catalog.routes';
 import { adminBookingsRouter } from './modules/bookings/bookings.routes';
+import { adminCrmRouter } from './modules/crm/crm.routes';
 import { adminFleetRouter, publicFleetRouter } from './modules/fleet/fleet.routes';
 import {
   adminInquiriesRouter,
   publicInquiriesRouter,
 } from './modules/inquiries/inquiries.routes';
 import { publicPlannerRouter } from './modules/planner/planner.routes';
+import { adminReviewsRouter, publicReviewsRouter } from './modules/reviews/reviews.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -60,10 +62,13 @@ export function createApp(): Express {
   app.use('/api/public', publicFleetRouter);
   app.use('/api/public', publicPlannerRouter);
   app.use('/api/public', publicInquiriesRouter);
+  app.use('/api/public', publicReviewsRouter);
   app.use('/api/admin', adminCatalogRouter);
   app.use('/api/admin', adminFleetRouter);
   app.use('/api/admin', adminInquiriesRouter);
   app.use('/api/admin', adminBookingsRouter);
+  app.use('/api/admin', adminCrmRouter);
+  app.use('/api/admin', adminReviewsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

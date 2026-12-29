@@ -8,6 +8,7 @@ import type {
 } from '@zeylanro/shared';
 import { query, withTransaction } from '../../config/db';
 import { AppError } from '../../middlewares/error.middleware';
+import { upsertCustomerNonDestructive } from '../crm/crm.repo';
 
 interface BookingJoinRow {
   id: string;
@@ -329,28 +330,37 @@ export async function createBookingFromQuotationTransaction(params: {
 }): Promise<string> {
   try {
     return await withTransaction(async (client) => {
+      const customerId = await upsertCustomerNonDestructive(client, {
+        agencyId: params.agencyId,
+        fullName: params.quotation.customer_name,
+        email: params.quotation.customer_email,
+        whatsappNumber: params.quotation.customer_whatsapp,
+        country: params.quotation.customer_country,
+      });
+
       const bRes = await client.query<{ id: string }>(
         `INSERT INTO bookings (
-           agency_id, inquiry_id, quotation_id, booking_reference,
+           agency_id, customer_id, inquiry_id, quotation_id, booking_reference,
            customer_name, customer_email, customer_whatsapp, customer_country,
            tour_title, route_stops, start_date, end_date,
            adults, children, large_bags, medium_bags, cabin_bags,
            agreed_amount, currency, status, assigned_staff_id, operational_notes
          ) VALUES (
-           $1, $2, $3, $4,
-           $5, $6, $7, $8,
-           $9, $10::jsonb, $11::date, $12::date,
-           $13, $14, $15, $16, $17,
-           $18, $19, 'CONFIRMED'::booking_status, $20, $21
+           $1, $2, $3, $4, $5,
+           $6, $7, $8, $9,
+           $10, $11::jsonb, $12::date, $13::date,
+           $14, $15, $16, $17, $18,
+           $19, $20, 'CONFIRMED'::booking_status, $21, $22
          )
          RETURNING id`,
         [
           params.agencyId,
+          customerId,
           params.quotation.inquiry_id,
           params.quotation.quotation_id,
           params.bookingReference,
           params.quotation.customer_name,
-          params.quotation.customer_email,
+          params.quotation.customer_email.trim().toLowerCase(),
           params.quotation.customer_whatsapp,
           params.quotation.customer_country,
           params.quotation.title,

@@ -10,6 +10,7 @@ import type {
 } from '@zeylanro/shared';
 import { env } from '../../config/env';
 import { query, withTransaction } from '../../config/db';
+import { upsertCustomerNonDestructive } from '../crm/crm.repo';
 
 interface InquiryRow {
   id: string;
@@ -253,53 +254,66 @@ export async function insertPublicInquiry(params: {
   sourceIp: string | null;
 }): Promise<{ id: string; referenceCode: string }> {
   const { agencyId, referenceCode, input, sourceIp } = params;
-  const res = await query<{ id: string; reference_code: string }>(
-    `INSERT INTO inquiries (
-       agency_id, reference_code, inquiry_type, full_name, email, phone, whatsapp,
-       country, hotel_tier, trip_mode, package_title, route_stops,
-       start_date, end_date, trip_days, adults, children,
-       large_bags, medium_bags, cabin_bags, matched_vehicle_id, matched_vehicle_label,
-       message, source_ip
-     ) VALUES (
-       $1, $2, $3, $4, $5, $6, $7,
-       $8, $9, $10, $11, $12::jsonb,
-       $13::date, $14::date, $15, $16, $17,
-       $18, $19, $20, $21::uuid, $22,
-       $23, $24
-     )
-     RETURNING id, reference_code`,
-    [
-      agencyId,
-      referenceCode,
-      input.inquiryType,
-      input.fullName,
-      input.email.toLowerCase(),
-      input.phone || null,
-      input.whatsapp || null,
-      input.country || null,
-      input.hotelTier || null,
-      input.tripMode ?? null,
-      input.packageTitle || null,
-      JSON.stringify(input.routeStops),
-      input.startDate || null,
-      input.endDate || null,
-      input.tripDays ?? null,
-      input.adults,
-      input.children,
-      input.largeBags,
-      input.mediumBags,
-      input.cabinBags,
-      input.matchedVehicleId || null,
-      input.matchedVehicleLabel || null,
-      input.message || null,
-      sourceIp,
-    ]
-  );
+  const cleanEmail = input.email.trim().toLowerCase();
 
-  return {
-    id: res.rows[0]!.id,
-    referenceCode: res.rows[0]!.reference_code,
-  };
+  return withTransaction(async (client) => {
+    const customerId = await upsertCustomerNonDestructive(client, {
+      agencyId,
+      fullName: input.fullName,
+      email: cleanEmail,
+      whatsappNumber: input.whatsapp || input.phone || null,
+      country: input.country || null,
+    });
+
+    const res = await client.query<{ id: string; reference_code: string }>(
+      `INSERT INTO inquiries (
+         agency_id, customer_id, reference_code, inquiry_type, full_name, email, phone, whatsapp,
+         country, hotel_tier, trip_mode, package_title, route_stops,
+         start_date, end_date, trip_days, adults, children,
+         large_bags, medium_bags, cabin_bags, matched_vehicle_id, matched_vehicle_label,
+         message, source_ip
+       ) VALUES (
+         $1, $2, $3, $4, $5, $6, $7, $8,
+         $9, $10, $11, $12, $13::jsonb,
+         $14::date, $15::date, $16, $17, $18,
+         $19, $20, $21, $22::uuid, $23,
+         $24, $25
+       )
+       RETURNING id, reference_code`,
+      [
+        agencyId,
+        customerId,
+        referenceCode,
+        input.inquiryType,
+        input.fullName.trim(),
+        cleanEmail,
+        input.phone || null,
+        input.whatsapp || null,
+        input.country || null,
+        input.hotelTier || null,
+        input.tripMode ?? null,
+        input.packageTitle || null,
+        JSON.stringify(input.routeStops),
+        input.startDate || null,
+        input.endDate || null,
+        input.tripDays ?? null,
+        input.adults,
+        input.children,
+        input.largeBags,
+        input.mediumBags,
+        input.cabinBags,
+        input.matchedVehicleId || null,
+        input.matchedVehicleLabel || null,
+        input.message || null,
+        sourceIp,
+      ]
+    );
+
+    return {
+      id: res.rows[0]!.id,
+      referenceCode: res.rows[0]!.reference_code,
+    };
+  });
 }
 
 export async function findAdminInquiries(

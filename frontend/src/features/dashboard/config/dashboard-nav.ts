@@ -68,11 +68,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'customers',
     label: 'Customers (CRM)',
-    href: '/dashboard',
+    href: '/dashboard/customers',
     icon: 'customers',
     allowedRoles: ALL_STAFF,
     section: 'Operations',
-    ready: false,
+    ready: true,
   },
   {
     id: 'destinations',
@@ -112,12 +112,12 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   },
   {
     id: 'reviews',
-    label: 'Reviews & Emails',
-    href: '/dashboard',
+    label: 'Reviews & Testimonials',
+    href: '/dashboard/reviews',
     icon: 'reviews',
     allowedRoles: ADMIN_UP,
     section: 'Finance & Admin',
-    ready: false,
+    ready: true,
   },
   {
     id: 'staff',
