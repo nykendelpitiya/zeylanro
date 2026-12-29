@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { submitPublicInquiry } from '@/lib/inquiries-api';
 import { cn } from '@/lib/utils';
 
 const COUNTRIES = [
@@ -81,19 +82,81 @@ export function ContactInquiryForm() {
   const [heardAboutUs, setHeardAboutUs] = useState('');
   const [subject, setSubject] = useState('');
   const [comments, setComments] = useState('');
+  // Hidden CSS honeypot field for anti-spam protection
+  const [website, setWebsite] = useState('');
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceCode, setReferenceCode] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !email.trim() || !country || !arrivalDate || !heardAboutUs) {
       return;
     }
-    setSubmitted(true);
+    setSubmitError(null);
+    setSubmitting(true);
+
+    try {
+      const parsedAdults = Number.parseInt(adults, 10);
+      const parsedChildren = Number.parseInt(children, 10) + Number.parseInt(infants, 10);
+      const combinedMessage = [
+        subject ? `Subject: ${subject}` : null,
+        `Nationality: ${nationality} | Reply via: ${replyChannel}`,
+        `Duration: ${duration}${flexibleDates ? ' (Flexible ±3-5 days)' : ''} | Source: ${heardAboutUs}`,
+        comments.trim() ? `\n${comments.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const receipt = await submitPublicInquiry({
+        inquiryType: 'GENERAL_CONTACT',
+        fullName: fullName.trim(),
+        email: email.trim(),
+        whatsapp: contactNumber.trim() || undefined,
+        country,
+        hotelTier: hotelStyle,
+        routeStops: [],
+        startDate: arrivalDate || undefined,
+        adults: Number.isFinite(parsedAdults) ? Math.max(1, parsedAdults) : 2,
+        children: Number.isFinite(parsedChildren) ? Math.max(0, parsedChildren) : 0,
+        largeBags: 0,
+        mediumBags: 0,
+        cabinBags: 0,
+        message: combinedMessage,
+        website,
+      });
+
+      setReferenceCode(receipt.referenceCode);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Could not send your inquiry right now. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
     setSubmitted(false);
+    setReferenceCode(null);
+    setSubmitError(null);
+    setWebsite('');
     setFullName('');
     setContactNumber('');
     setEmail('');
@@ -126,6 +189,22 @@ export function ContactInquiryForm() {
         <h3 className="mt-1.5 font-serif text-2xl font-bold text-foreground sm:text-3xl">
           Thank You, {fullName}
         </h3>
+        {referenceCode && (
+          <div className="mx-auto mt-4 inline-flex items-center gap-3 border border-brand/30 bg-card px-4 py-2.5">
+            <span className="font-mono text-lg font-bold tracking-[0.2em] text-brand dark:text-[#f5c542]">
+              {referenceCode}
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleCopyCode(referenceCode)}
+              aria-label="Copy reference code"
+              className="inline-flex cursor-pointer items-center gap-1 border border-brand/25 bg-background px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-brand transition-colors hover:bg-brand hover:text-white dark:text-[#f5c542]"
+            >
+              {copiedCode ? <Check className="size-3" /> : <Copy className="size-3" />}
+              {copiedCode ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+        )}
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
           Your dedicated Colombo travel specialist is reviewing your trip details and will
           reply via <strong className="text-foreground">{replyChannel}</strong> within 12
@@ -185,6 +264,28 @@ export function ContactInquiryForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {/* CSS-Hidden Honeypot Field (Non-autofillable name so Chrome never autofills it) */}
+      <div
+        className="pointer-events-none fixed -left-[9999px] top-0 h-0 w-0 overflow-hidden opacity-0"
+        aria-hidden="true"
+      >
+        <label htmlFor="zey-hp-contact">Leave this field blank</label>
+        <input
+          id="zey-hp-contact"
+          name="zey_hp_contact"
+          type="text"
+          tabIndex={-1}
+          autoComplete="new-password"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+
+      {submitError && (
+        <div className="border border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+          {submitError}
+        </div>
+      )}
       {/* ── 01. GUEST DETAILS ───────────────────────────────────────────────── */}
       <div className="space-y-5">
         <div className="flex items-baseline gap-3 border-b border-border pb-2.5">
@@ -557,10 +658,20 @@ export function ContactInquiryForm() {
 
         <Button
           type="submit"
+          disabled={submitting}
           className="btn-architectural h-12 w-full cursor-pointer rounded-none bg-brand px-8 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-brand-dark sm:w-auto"
         >
-          <Send className="mr-2 size-3.5" />
-          Submit Inquiry
+          {submitting ? (
+            <>
+              <Loader2 className="mr-2 size-3.5 animate-spin" />
+              Sending...
+            </>
+          ) : (
+            <>
+              <Send className="mr-2 size-3.5" />
+              Submit Inquiry
+            </>
+          )}
         </Button>
       </div>
     </form>

@@ -21,6 +21,26 @@ const envSchema = z.object({
     .min(16, 'JWT_SECRET must be at least 16 characters')
     .default('dev-only-jwt-secret-change-in-production'),
   JWT_EXPIRES_IN: z.string().default('7d'),
+
+  // Inquiries, Quotations & Rate Limiting
+  DEFAULT_AGENCY_SLUG: z.string().min(1).default('zeylanro-travels'),
+  INQUIRY_REFERENCE_PREFIX: z.string().min(2).max(10).default('ZR'),
+  QUOTE_NUMBER_PREFIX: z.string().min(2).max(10).default('ZQ'),
+  QUOTE_DEFAULT_VALID_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  INQUIRY_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(60000).default(900000),
+  INQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(50).default(5),
+
+  // Automated Email Notifications (Nodemailer SMTP)
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().default('ZEYLANRO Travels <hello@zeylanro.com>'),
+  AGENCY_NOTIFICATION_EMAIL: z.string().email().default('hello@zeylanro.com'),
 });
 
 const parsed = envSchema.safeParse(process.env);

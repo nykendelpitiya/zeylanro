@@ -613,33 +613,40 @@ export function SmartTripPlannerClient({
 
   const quoteHref = useMemo(() => {
     const query: Record<string, string> = {
+      mode: tripMode,
       days: String(tripDays),
-      guests: String(totalGuests),
-      bags: `${largeBags} large, ${mediumBags} medium, ${cabinBags} cabin`,
+      adults: String(adults),
+      children: String(children),
+      largeBags: String(largeBags),
+      mediumBags: String(mediumBags),
+      cabinBags: String(cabinBags),
     };
     if (tripMode === 'package' && selectedPackage) {
       query.package = selectedPackage.title;
-    } else if (selectedStopIds.length > 0) {
+    }
+    if (selectedStopIds.length > 0) {
       const stopNames = selectedStopIds
         .map((id) => destById.get(id)?.name)
         .filter((n): n is string => Boolean(n));
       if (stopNames.length > 0) {
-        query.stops = stopNames.join(' → ');
+        query.stops = stopNames.join('|');
       }
     }
     if (startDate) query.startDate = startDate;
     if (endDate) query.endDate = endDate;
     if (selectedVehicle) {
+      query.vehicleId = selectedVehicle.id;
       query.vehicle = `${selectedVehicle.name} (${selectedVehicle.make} ${selectedVehicle.model})`;
     }
-    return { pathname: '/contact', query };
+    return { pathname: '/planner/quote', query };
   }, [
+    tripMode,
     tripDays,
-    totalGuests,
+    adults,
+    children,
     largeBags,
     mediumBags,
     cabinBags,
-    tripMode,
     selectedPackage,
     selectedStopIds,
     destById,

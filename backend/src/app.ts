@@ -13,6 +13,10 @@ import {
   publicCatalogRouter,
 } from './modules/catalog/catalog.routes';
 import { adminFleetRouter, publicFleetRouter } from './modules/fleet/fleet.routes';
+import {
+  adminInquiriesRouter,
+  publicInquiriesRouter,
+} from './modules/inquiries/inquiries.routes';
 import { publicPlannerRouter } from './modules/planner/planner.routes';
 
 export function createApp(): Express {
@@ -54,8 +58,10 @@ export function createApp(): Express {
   app.use('/api/public', publicCatalogRouter);
   app.use('/api/public', publicFleetRouter);
   app.use('/api/public', publicPlannerRouter);
+  app.use('/api/public', publicInquiriesRouter);
   app.use('/api/admin', adminCatalogRouter);
   app.use('/api/admin', adminFleetRouter);
+  app.use('/api/admin', adminInquiriesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

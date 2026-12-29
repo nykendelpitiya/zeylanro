@@ -13,7 +13,15 @@ const ALLOWED_MIME_TO_EXT: Record<string, string> = {
   'image/avif': 'avif',
 };
 
-const ALLOWED_FOLDERS = new Set(['destinations', 'heroes', 'nearby', 'packages', 'fleet']);
+const ALLOWED_FOLDERS = new Set([
+  'destinations',
+  'heroes',
+  'nearby',
+  'packages',
+  'fleet',
+  'drivers',
+  'guides',
+]);
 
 export async function POST(request: Request) {
   const user = await getServerSessionUser();

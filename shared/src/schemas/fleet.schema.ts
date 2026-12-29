@@ -114,6 +114,7 @@ export const createDriverSchema = z.object({
   licenseNumber: z.string().trim().min(3).max(60),
   licenseExpiryDate: z.string().regex(isoDateRegex, 'License expiry date must be YYYY-MM-DD'),
   experienceYears: z.coerce.number().int().min(0).max(60).default(0),
+  photoUrl: imageUrlSchema.optional().nullable().or(z.literal('')),
   notes: z.string().trim().max(1000).optional().nullable(),
   status: staffResourceStatusSchema.default('ACTIVE'),
 });
@@ -133,6 +134,7 @@ export interface DriverDto {
   licenseNumber: string;
   licenseExpiryDate: string;
   experienceYears: number;
+  photoUrl: string | null;
   notes: string | null;
   status: StaffResourceStatus;
   licenseStatus: LicenseExpiryStatus;
@@ -150,6 +152,7 @@ export const createTourGuideSchema = z.object({
   languages: z.array(z.string().trim().min(1).max(50)).min(1, 'Add at least one language').max(15),
   qualifications: z.string().trim().max(500).optional().nullable(),
   experienceYears: z.coerce.number().int().min(0).max(60).default(0),
+  photoUrl: imageUrlSchema.optional().nullable().or(z.literal('')),
   status: staffResourceStatusSchema.default('ACTIVE'),
 });
 
@@ -167,6 +170,7 @@ export interface TourGuideDto {
   languages: string[];
   qualifications: string | null;
   experienceYears: number;
+  photoUrl: string | null;
   status: StaffResourceStatus;
   createdAt: string;
   updatedAt: string;
