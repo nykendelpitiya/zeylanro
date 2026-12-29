@@ -33,6 +33,14 @@ const envSchema = z.object({
   REVIEW_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(60000).default(3600000),
   REVIEW_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(20).default(2),
 
+  // Multi-Currency Analytics Normalization (Live API + .env Fallback)
+  BASE_ANALYTICS_CURRENCY: z.enum(['USD', 'LKR', 'EUR', 'GBP']).default('USD'),
+  EXCHANGE_RATE_API_URL: z.string().url().default('https://open.er-api.com/v6/latest/USD'),
+  EXCHANGE_RATE_CACHE_TTL_MS: z.coerce.number().int().min(60000).default(21600000),
+  EXCHANGE_RATE_LKR_PER_USD: z.coerce.number().positive().default(300),
+  EXCHANGE_RATE_EUR_PER_USD: z.coerce.number().positive().default(0.92),
+  EXCHANGE_RATE_GBP_PER_USD: z.coerce.number().positive().default(0.79),
+
   // Automated Email Notifications (Nodemailer SMTP)
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(587),

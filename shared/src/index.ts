@@ -7,3 +7,4 @@ export * from './schemas/planner.schema';
 export * from './schemas/inquiry.schema';
 export * from './schemas/booking.schema';
 export * from './schemas/crm.schema';
+export * from './schemas/finance.schema';
