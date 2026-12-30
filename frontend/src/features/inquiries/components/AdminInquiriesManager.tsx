@@ -81,7 +81,9 @@ export function AdminInquiriesManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'CUSTOM_QUOTE' | 'GENERAL_CONTACT'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | 'CUSTOM_QUOTE' | 'GENERAL_CONTACT'>(
+    'CUSTOM_QUOTE'
+  );
   const [statusFilter, setStatusFilter] = useState<'ALL' | RequestStatus>('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 

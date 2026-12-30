@@ -4,6 +4,7 @@ import { ROLE_DASHBOARD_PATHS, type UserRole } from '@zeylanro/shared';
 export type DashboardNavIconKey =
   | 'overview'
   | 'requests'
+  | 'messages'
   | 'quotations'
   | 'bookings'
   | 'customers'
@@ -44,6 +45,15 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
     label: 'Inquiries & Quotations',
     href: '/dashboard/inquiries',
     icon: 'requests',
+    allowedRoles: ALL_STAFF,
+    section: 'Operations',
+    ready: true,
+  },
+  {
+    id: 'messages',
+    label: 'Contact Messages',
+    href: '/dashboard/messages',
+    icon: 'messages',
     allowedRoles: ALL_STAFF,
     section: 'Operations',
     ready: true,
