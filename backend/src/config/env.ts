@@ -52,6 +52,12 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().default('ZEYLANRO Travels <hello@zeylanro.com>'),
   AGENCY_NOTIFICATION_EMAIL: z.string().email().default('hello@zeylanro.com'),
+
+  // Email Queue, Retries & Cron Schedules
+  EMAIL_CRON_SCHEDULE: z.string().min(5).default('*/2 * * * *'),
+  ALERTS_CRON_SCHEDULE: z.string().min(5).default('0 */6 * * *'),
+  TRIP_REMINDER_HOURS_BEFORE: z.coerce.number().int().min(1).max(168).default(48),
+  EMAIL_MAX_RETRIES: z.coerce.number().int().min(1).max(10).default(3),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -12,6 +12,7 @@ export type DashboardNavIconKey =
   | 'fleet'
   | 'expenses'
   | 'reviews'
+  | 'notifications'
   | 'staff';
 
 export interface DashboardNavItem {
@@ -106,6 +107,15 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
     label: 'Reviews & Testimonials',
     href: '/dashboard/reviews',
     icon: 'reviews',
+    allowedRoles: ADMIN_UP,
+    section: 'Finance & Admin',
+    ready: true,
+  },
+  {
+    id: 'notifications',
+    label: 'Email & Reminders',
+    href: '/dashboard/notifications',
+    icon: 'notifications',
     allowedRoles: ADMIN_UP,
     section: 'Finance & Admin',
     ready: true,

@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
   MapPin,
   Menu,
   MessageSquareQuote,
@@ -52,6 +53,7 @@ const NAV_ICONS: Record<DashboardNavIconKey, typeof LayoutDashboard> = {
   fleet: Car,
   expenses: BarChart3,
   reviews: MessageSquareQuote,
+  notifications: Mail,
   staff: ShieldCheck,
 };
 
