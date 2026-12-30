@@ -16,10 +16,8 @@ import { adminBookingsRouter } from './modules/bookings/bookings.routes';
 import { adminCrmRouter } from './modules/crm/crm.routes';
 import { adminFinanceRouter } from './modules/finance/finance.routes';
 import { adminFleetRouter, publicFleetRouter } from './modules/fleet/fleet.routes';
-import {
-  adminInquiriesRouter,
-  publicInquiriesRouter,
-} from './modules/inquiries/inquiries.routes';
+import { adminInquiriesRouter, publicInquiriesRouter } from './modules/inquiries/inquiries.routes';
+import { adminNotificationsRouter } from './modules/notifications/notifications.routes';
 import { publicPlannerRouter } from './modules/planner/planner.routes';
 import { adminReviewsRouter, publicReviewsRouter } from './modules/reviews/reviews.routes';
 
@@ -71,6 +69,7 @@ export function createApp(): Express {
   app.use('/api/admin', adminCrmRouter);
   app.use('/api/admin', adminReviewsRouter);
   app.use('/api/admin', adminFinanceRouter);
+  app.use('/api/admin', adminNotificationsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

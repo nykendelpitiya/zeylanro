@@ -10,13 +10,10 @@ import type {
   RespondToQuotationInput,
 } from '@zeylanro/shared';
 import { env } from '../../config/env';
+import { triggerNotificationDrainAsync } from '../../jobs/email-scheduler.job';
 import { AppError } from '../../middlewares/error.middleware';
-import {
-  sendInquiryNotificationEmails,
-  sendQuotationLinkEmail,
-  sendQuotationResponseAlert,
-} from '../../utils/mailer';
 import { generateBookingCode } from '../../utils/reference-code';
+import { enqueueNotification } from '../notifications/notifications.repo';
 import * as inquiriesRepo from './inquiries.repo';
 
 async function generateUniqueInquiryCode(agencyId: string): Promise<string> {
@@ -93,17 +90,43 @@ export async function submitPublicInquiry(
     sourceIp,
   });
 
-  // Trigger non-blocking automated email notifications (Agency + Tourist receipt)
-  void sendInquiryNotificationEmails({
-    referenceCode: inserted.referenceCode,
-    inquiryType: input.inquiryType,
-    fullName: input.fullName,
-    email: input.email,
-    whatsapp: input.whatsapp || input.phone || null,
-    country: input.country || null,
-    summaryLine: buildSummaryLine(input),
-    message: input.message || null,
-  });
+  // Queue automated email notifications (Agency + Tourist receipt) & dispatch asynchronously
+  const summaryLine = buildSummaryLine(input);
+  const label =
+    input.inquiryType === 'CUSTOM_QUOTE' ? 'New Custom Quote Request' : 'New Contact Inquiry';
+
+  await Promise.all([
+    enqueueNotification({
+      agencyId,
+      recipientEmail: env.AGENCY_NOTIFICATION_EMAIL,
+      replyToEmail: input.email,
+      templateKey: 'INQUIRY_RECEIVED_ADMIN',
+      subject: `[${inserted.referenceCode}] ${label} — ${input.fullName}`,
+      payload: {
+        referenceCode: inserted.referenceCode,
+        inquiryType: input.inquiryType,
+        fullName: input.fullName,
+        email: input.email,
+        whatsapp: input.whatsapp || input.phone || null,
+        country: input.country || null,
+        summaryLine,
+        message: input.message || null,
+      },
+    }),
+    enqueueNotification({
+      agencyId,
+      recipientEmail: input.email,
+      templateKey: 'INQUIRY_RECEIVED_TOURIST',
+      subject: `We Received Your Request (${inserted.referenceCode}) — ZEYLANRO Travels`,
+      payload: {
+        referenceCode: inserted.referenceCode,
+        fullName: input.fullName,
+        country: input.country || null,
+        summaryLine,
+      },
+    }),
+  ]);
+  triggerNotificationDrainAsync();
 
   // Minimal safe response — never return database rows
   return {
@@ -220,16 +243,25 @@ export async function createQuotationForInquiry(params: {
   const baseUrl = env.FRONTEND_URL.replace(/\/$/, '');
   const shareUrl = `${baseUrl}/quote/${rawToken}`;
 
-  const emailSent = await sendQuotationLinkEmail({
-    touristEmail: inquiry.email,
-    touristName: inquiry.fullName,
-    quoteNumber: quotation.quoteNumber,
-    title: quotation.title,
-    totalAmount: quotation.totalAmount,
-    currency: quotation.currency,
-    validUntil: quotation.validUntil,
-    shareUrl,
+  await enqueueNotification({
+    agencyId: params.agencyId,
+    quotationId: quotation.id,
+    recipientEmail: inquiry.email,
+    templateKey: 'QUOTATION_LINK_SENT',
+    subject: `Your Private Sri Lanka Quote (${quotation.quoteNumber}) — ZEYLANRO Travels`,
+    payload: {
+      touristName: inquiry.fullName,
+      quoteNumber: quotation.quoteNumber,
+      title: quotation.title,
+      totalAmount: quotation.totalAmount,
+      currency: quotation.currency,
+      validUntil: quotation.validUntil,
+      shareUrl,
+    },
   });
+  triggerNotificationDrainAsync();
+
+  const emailSent = Boolean(env.SMTP_HOST);
 
   return {
     quotation,
@@ -289,13 +321,25 @@ export async function respondToPublicQuotation(
     throw new AppError('Quotation not found.', 404, 'QUOTATION_NOT_FOUND');
   }
 
-  void sendQuotationResponseAlert({
-    quoteNumber: updated.quoteNumber,
-    referenceCode: updated.referenceCode,
-    touristName: updated.touristName,
-    decision: input.decision,
-    feedback: input.feedback || null,
-  });
+  const defaultAgencyId = await inquiriesRepo.resolveDefaultAgencyId();
+  if (defaultAgencyId) {
+    const actionLabel =
+      input.decision === 'ACCEPTED' ? 'Quotation Accepted!' : 'Changes Requested on Quote';
+    await enqueueNotification({
+      agencyId: defaultAgencyId,
+      recipientEmail: env.AGENCY_NOTIFICATION_EMAIL,
+      templateKey: 'QUOTATION_RESPONSE_ALERT',
+      subject: `[${updated.quoteNumber}] ${actionLabel} — ${updated.touristName}`,
+      payload: {
+        quoteNumber: updated.quoteNumber,
+        referenceCode: updated.referenceCode,
+        touristName: updated.touristName,
+        decision: input.decision,
+        feedback: input.feedback || null,
+      },
+    });
+    triggerNotificationDrainAsync();
+  }
 
   return {
     status: updated.status,

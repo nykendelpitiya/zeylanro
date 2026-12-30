@@ -31,13 +31,38 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-interface DetailRow {
+export interface DetailRow {
   label: string;
   value: string;
   highlight?: boolean;
 }
 
-function renderZeylanroEmail(params: {
+export async function sendRenderedHtmlEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string | null;
+}): Promise<{ delivered: boolean; skippedReason?: string }> {
+  const transporter = getTransporter();
+  if (!transporter) {
+    return {
+      delivered: false,
+      skippedReason: 'SMTP_HOST is not configured in backend/.env',
+    };
+  }
+
+  await transporter.sendMail({
+    from: env.SMTP_FROM,
+    to: params.to,
+    ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+    subject: params.subject,
+    html: params.html,
+  });
+
+  return { delivered: true };
+}
+
+export function renderZeylanroEmail(params: {
   eyebrow: string;
   heading: string;
   greeting: string;

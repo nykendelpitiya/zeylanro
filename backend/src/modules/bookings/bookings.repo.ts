@@ -9,6 +9,10 @@ import type {
 import { query, withTransaction } from '../../config/db';
 import { AppError } from '../../middlewares/error.middleware';
 import { upsertCustomerNonDestructive } from '../crm/crm.repo';
+import {
+  cancelQueuedBookingReminders,
+  enqueueTripReminderIfFuture,
+} from '../notifications/notifications.repo';
 
 interface BookingJoinRow {
   id: string;
@@ -463,6 +467,11 @@ export async function updateBookingStatusTransaction(params: {
       );
     }
 
+    // Cancel any queued trip reminders immediately inside the cancellation transaction
+    if (params.status === 'CANCELLED') {
+      await cancelQueuedBookingReminders(client, params.bookingId, 'Booking cancelled');
+    }
+
     await client.query(
       `INSERT INTO audit_logs (agency_id, actor_user_id, action, entity_type, entity_id, metadata)
        VALUES ($1, $2, 'BOOKING_STATUS_UPDATED', 'booking', $3, $4::jsonb)`,
@@ -485,6 +494,23 @@ export async function reassignBookingResourcesTransaction(params: {
 }): Promise<void> {
   try {
     await withTransaction(async (client) => {
+      // Inspect previous start_date to detect reschedule
+      const prevRes = await client.query<{
+        start_date: Date | string;
+        booking_reference: string;
+        customer_name: string;
+        customer_email: string;
+        tour_title: string;
+      }>(
+        `SELECT start_date, booking_reference, customer_name, customer_email, tour_title
+         FROM bookings
+         WHERE agency_id = $1 AND id = $2
+         FOR UPDATE`,
+        [params.agencyId, params.bookingId]
+      );
+      const prev = prevRes.rows[0];
+      const prevStartDate = prev ? toDateOnly(prev.start_date) : null;
+
       // Update booking dates if changed
       await client.query(
         `UPDATE bookings
@@ -518,6 +544,46 @@ export async function reassignBookingResourcesTransaction(params: {
             params.endDate,
           ]
         );
+      }
+
+      // If start_date changed (rescheduled), cancel stale queued reminders and schedule a fresh one
+      if (prev && prevStartDate && prevStartDate !== params.startDate) {
+        await cancelQueuedBookingReminders(client, params.bookingId, 'Booking rescheduled');
+
+        const detailsRes = await client.query<{
+          v_label: string | null;
+          d_label: string | null;
+          d_phone: string | null;
+          g_label: string | null;
+        }>(
+          `SELECT
+             CASE WHEN v.id IS NOT NULL THEN v.name || ' (' || v.make || ' ' || v.model || ' · ' || v.registration_number || ')' ELSE NULL END AS v_label,
+             CASE WHEN d.id IS NOT NULL THEN d.full_name || ' (' || d.experience_years || '+ yrs exp)' ELSE NULL END AS d_label,
+             d.phone AS d_phone,
+             g.full_name AS g_label
+           FROM booking_resource_assignments a
+           LEFT JOIN vehicles v ON v.id = a.vehicle_id
+           LEFT JOIN drivers d ON d.id = a.driver_id
+           LEFT JOIN tour_guides g ON g.id = a.guide_id
+           WHERE a.booking_id = $1 AND a.is_active = TRUE
+           LIMIT 1`,
+          [params.bookingId]
+        );
+        const det = detailsRes.rows[0];
+        await enqueueTripReminderIfFuture(client, {
+          agencyId: params.agencyId,
+          bookingId: params.bookingId,
+          recipientEmail: prev.customer_email,
+          bookingReference: prev.booking_reference,
+          touristName: prev.customer_name,
+          tourTitle: prev.tour_title,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          vehicleLabel: det?.v_label ?? null,
+          driverLabel: det?.d_label ?? null,
+          driverPhone: det?.d_phone ?? null,
+          guideLabel: det?.g_label ?? null,
+        });
       }
 
       await client.query(

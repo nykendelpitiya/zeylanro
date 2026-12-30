@@ -5,10 +5,15 @@ import type {
   ConvertQuotationToBookingInput,
   ResourceAvailabilityDto,
 } from '@zeylanro/shared';
+import { withTransaction } from '../../config/db';
 import { env } from '../../config/env';
+import { triggerNotificationDrainAsync } from '../../jobs/email-scheduler.job';
 import { AppError } from '../../middlewares/error.middleware';
-import { sendBookingConfirmationEmail } from '../../utils/mailer';
 import { generateBookingCode } from '../../utils/reference-code';
+import {
+  enqueueNotification,
+  enqueueTripReminderIfFuture,
+} from '../notifications/notifications.repo';
 import * as bookingsRepo from './bookings.repo';
 
 async function generateUniqueBookingReference(agencyId: string): Promise<string> {
@@ -94,27 +99,61 @@ export async function convertQuotationToBooking(params: {
     throw new AppError('Failed to load created booking.', 500, 'BOOKING_LOAD_FAILED');
   }
 
-  // Send non-blocking Booking Confirmed email via Brevo with confirmed driver & vehicle details
-  void sendBookingConfirmationEmail({
-    touristEmail: booking.customerEmail,
-    touristName: booking.customerName,
-    bookingReference: booking.bookingReference,
-    tourTitle: booking.tourTitle,
-    startDate: booking.startDate,
-    endDate: booking.endDate,
-    agreedAmount: booking.agreedAmount,
-    currency: booking.currency,
-    vehicleLabel: booking.assignment?.vehicle
-      ? `${booking.assignment.vehicle.name} (${booking.assignment.vehicle.make} ${booking.assignment.vehicle.model} · ${booking.assignment.vehicle.registrationNumber})`
-      : null,
-    driverLabel: booking.assignment?.driver
-      ? `${booking.assignment.driver.fullName} (${booking.assignment.driver.experienceYears}+ yrs exp)`
-      : null,
-    driverPhone: booking.assignment?.driver?.phone ?? null,
-    guideLabel: booking.assignment?.guide
-      ? `${booking.assignment.guide.fullName} (${booking.assignment.guide.languages.join(', ')})`
-      : null,
+  // Queue BOOKING_CONFIRMED (immediate) + TRIP_REMINDER (48h before departure) and dispatch async
+  const vehicleLabel = booking.assignment?.vehicle
+    ? `${booking.assignment.vehicle.name} (${booking.assignment.vehicle.make} ${booking.assignment.vehicle.model} · ${booking.assignment.vehicle.registrationNumber})`
+    : null;
+  const driverLabel = booking.assignment?.driver
+    ? `${booking.assignment.driver.fullName} (${booking.assignment.driver.experienceYears}+ yrs exp)`
+    : null;
+  const driverPhone = booking.assignment?.driver?.phone ?? null;
+  const guideLabel = booking.assignment?.guide
+    ? `${booking.assignment.guide.fullName} (${booking.assignment.guide.languages.join(', ')})`
+    : null;
+
+  await withTransaction(async (client) => {
+    await enqueueNotification(
+      {
+        agencyId: params.agencyId,
+        bookingId: booking.id,
+        quotationId: booking.quotationId,
+        recipientEmail: booking.customerEmail,
+        templateKey: 'BOOKING_CONFIRMED',
+        subject: `Booking Confirmed (${booking.bookingReference}) — ZEYLANRO Travels`,
+        payload: {
+          touristName: booking.customerName,
+          bookingReference: booking.bookingReference,
+          tourTitle: booking.tourTitle,
+          startDate: booking.startDate,
+          endDate: booking.endDate,
+          agreedAmount: booking.agreedAmount,
+          currency: booking.currency,
+          vehicleLabel,
+          driverLabel,
+          driverPhone,
+          guideLabel,
+        },
+      },
+      client
+    );
+
+    await enqueueTripReminderIfFuture(client, {
+      agencyId: params.agencyId,
+      bookingId: booking.id,
+      recipientEmail: booking.customerEmail,
+      bookingReference: booking.bookingReference,
+      touristName: booking.customerName,
+      tourTitle: booking.tourTitle,
+      startDate: booking.startDate,
+      endDate: booking.endDate,
+      vehicleLabel,
+      driverLabel,
+      driverPhone,
+      guideLabel,
+    });
   });
+
+  triggerNotificationDrainAsync();
 
   return booking;
 }
