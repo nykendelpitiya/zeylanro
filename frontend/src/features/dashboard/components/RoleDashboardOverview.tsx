@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnalyticsChartsPanel } from '@/features/finance/components/AnalyticsChartsPanel';
 import { ROLE_LABELS } from '../config/dashboard-nav';
+import { StaffOperationalSnapshot } from './StaffOperationalSnapshot';
 
 export interface RoleMetricCard {
   readonly label: string;
@@ -56,7 +57,7 @@ export function RoleDashboardOverview({
       </div>
 
       {/* Live Financial KPIs & Recharts Overview (Strictly MANAGER+ RBAC) */}
-      {user.role !== 'STAFF' && (
+      {user.role !== 'STAFF' ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -76,6 +77,18 @@ export function RoleDashboardOverview({
             </Link>
           </div>
           <AnalyticsChartsPanel compact />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-foreground">
+              Live Operational Snapshot
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Real-time coordination queues for inquiries, upcoming departures, and traveler CRM profiles.
+            </p>
+          </div>
+          <StaffOperationalSnapshot />
         </div>
       )}
 

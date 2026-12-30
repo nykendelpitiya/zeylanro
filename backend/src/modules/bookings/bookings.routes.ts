@@ -5,6 +5,7 @@ import * as bookingsController from './bookings.controller';
 export const adminBookingsRouter = Router();
 
 adminBookingsRouter.use(
+  '/bookings',
   requireAuth,
   requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF')
 );

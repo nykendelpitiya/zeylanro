@@ -123,11 +123,11 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   {
     id: 'staff',
     label: 'Staff, Settings & Audit',
-    href: '/dashboard',
+    href: '/dashboard/settings',
     icon: 'staff',
     allowedRoles: ADMIN_UP,
     section: 'Finance & Admin',
-    ready: false,
+    ready: true,
   },
 ] as const;
 

@@ -12,6 +12,7 @@ import {
   adminCatalogRouter,
   publicCatalogRouter,
 } from './modules/catalog/catalog.routes';
+import { adminGovernanceRouter } from './modules/admin/admin.routes';
 import { adminBookingsRouter } from './modules/bookings/bookings.routes';
 import { adminCrmRouter } from './modules/crm/crm.routes';
 import { adminFinanceRouter } from './modules/finance/finance.routes';
@@ -70,6 +71,7 @@ export function createApp(): Express {
   app.use('/api/admin', adminReviewsRouter);
   app.use('/api/admin', adminFinanceRouter);
   app.use('/api/admin', adminNotificationsRouter);
+  app.use('/api/admin', adminGovernanceRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

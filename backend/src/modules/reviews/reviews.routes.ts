@@ -30,7 +30,7 @@ publicReviewsRouter.post('/reviews', publicReviewLimiter, submitPublicReviewCont
 
 // Strict RBAC: Only AGENCY_ADMIN and SUPER_ADMIN may moderate or delete public testimonials
 export const adminReviewsRouter = Router();
-adminReviewsRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN'));
+adminReviewsRouter.use('/reviews', requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN'));
 adminReviewsRouter.get('/reviews', listAdminReviewsController);
 adminReviewsRouter.patch('/reviews/:id/status', moderateReviewStatusController);
 adminReviewsRouter.delete('/reviews/:id', deleteReviewController);
