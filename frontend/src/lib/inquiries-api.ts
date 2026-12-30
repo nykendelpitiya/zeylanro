@@ -1,15 +1,30 @@
 import type {
   ApiSuccessResponse,
   CreatedQuotationWithLinkDto,
+  CreateInquiryReplyInput,
   CreatePublicInquiryInput,
   CreateQuotationInput,
   InquiryDto,
+  InquiryReplyDto,
+  PublicContactReceiptDto,
   PublicInquiryReceiptDto,
   PublicQuotationViewDto,
+  RequestStatus,
   RespondToQuotationInput,
+  SubmitPublicContactInput,
   UpdateInquiryStatusInput,
 } from '@zeylanro/shared';
 import { apiFetch } from '@/services/api-client';
+
+export async function submitPublicContact(
+  input: SubmitPublicContactInput
+): Promise<PublicContactReceiptDto> {
+  const res = await apiFetch<ApiSuccessResponse<PublicContactReceiptDto>>('/public/contact', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return res.data;
+}
 
 export async function submitPublicInquiry(
   input: CreatePublicInquiryInput
@@ -123,5 +138,26 @@ export async function createAdminQuotation(
       body: JSON.stringify(input),
     }
   );
+  return res.data;
+}
+
+export async function fetchInquiryReplies(inquiryId: string): Promise<InquiryReplyDto[]> {
+  const res = await apiFetch<ApiSuccessResponse<InquiryReplyDto[]>>(
+    `/admin/inquiries/${encodeURIComponent(inquiryId)}/replies`,
+    { method: 'GET', cache: 'no-store' }
+  );
+  return res.data;
+}
+
+export async function sendAdminInquiryReply(
+  inquiryId: string,
+  input: CreateInquiryReplyInput
+): Promise<{ reply: InquiryReplyDto; updatedStatus: RequestStatus }> {
+  const res = await apiFetch<
+    ApiSuccessResponse<{ reply: InquiryReplyDto; updatedStatus: RequestStatus }>
+  >(`/admin/inquiries/${encodeURIComponent(inquiryId)}/replies`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
   return res.data;
 }

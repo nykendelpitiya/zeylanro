@@ -1,14 +1,19 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
+  createInquiryReplySchema,
   createPublicInquirySchema,
   createQuotationSchema,
   respondToQuotationSchema,
+  submitPublicContactSchema,
   updateInquiryStatusSchema,
   type ApiSuccessResponse,
   type CreatedQuotationWithLinkDto,
   type InquiryDto,
+  type InquiryReplyDto,
+  type PublicContactReceiptDto,
   type PublicInquiryReceiptDto,
   type PublicQuotationViewDto,
+  type RequestStatus,
 } from '@zeylanro/shared';
 import { AppError } from '../../middlewares/error.middleware';
 import * as inquiriesService from './inquiries.service';
@@ -29,6 +34,96 @@ function getActor(req: Request) {
     agencyId: req.authUser.agency.id,
     userId: req.authUser.id,
   };
+}
+
+export async function submitPublicContactHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const parsed = submitPublicContactSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message ?? 'Please check the required contact fields.',
+        400,
+        'VALIDATION_ERROR',
+        parsed.error.flatten().fieldErrors
+      );
+    }
+
+    const sourceIp =
+      typeof req.ip === 'string' && req.ip.length > 0 ? req.ip.slice(0, 64) : null;
+    const receipt = await inquiriesService.submitPublicContact(parsed.data, sourceIp);
+
+    // Zero-leakage minimal JSON response ONLY
+    const payload: ApiSuccessResponse<PublicContactReceiptDto> = {
+      success: true,
+      data: receipt,
+    };
+    res.status(200).json(payload);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listInquiryRepliesHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { agencyId } = getActor(req);
+    const inquiryId = requireParam(req, 'id');
+    const replies = await inquiriesService.listInquiryReplies(agencyId, inquiryId);
+    const payload: ApiSuccessResponse<InquiryReplyDto[]> = {
+      success: true,
+      data: replies,
+    };
+    res.json(payload);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function sendInquiryReplyHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { agencyId, userId } = getActor(req);
+    const inquiryId = requireParam(req, 'id');
+    const parsed = createInquiryReplySchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message ?? 'Please check your reply subject and message.',
+        400,
+        'VALIDATION_ERROR',
+        parsed.error.flatten().fieldErrors
+      );
+    }
+
+    const sourceIp =
+      typeof req.ip === 'string' && req.ip.length > 0 ? req.ip.slice(0, 64) : null;
+
+    const result = await inquiriesService.sendInquiryReply({
+      agencyId,
+      inquiryId,
+      actorUserId: userId,
+      actorName: req.authUser!.fullName,
+      ipAddress: sourceIp,
+      input: parsed.data,
+    });
+
+    const payload: ApiSuccessResponse<{ reply: InquiryReplyDto; updatedStatus: RequestStatus }> = {
+      success: true,
+      data: result,
+    };
+    res.status(201).json(payload);
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function submitPublicInquiryHandler(

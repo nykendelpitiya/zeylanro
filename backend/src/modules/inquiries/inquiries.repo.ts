@@ -1,6 +1,7 @@
 import type {
   CreatePublicInquiryInput,
   InquiryDto,
+  InquiryReplyDto,
   InquiryType,
   PublicQuotationViewDto,
   QuotationItemDto,
@@ -10,7 +11,9 @@ import type {
 } from '@zeylanro/shared';
 import { env } from '../../config/env';
 import { query, withTransaction } from '../../config/db';
+import { AppError } from '../../middlewares/error.middleware';
 import { upsertCustomerNonDestructive } from '../crm/crm.repo';
+import { enqueueNotification } from '../notifications/notifications.repo';
 
 interface InquiryRow {
   id: string;
@@ -795,4 +798,220 @@ export async function recordTouristQuotationResponse(params: {
     touristName: row.full_name,
     status: params.decision,
   };
+}
+
+// ============================================================================
+// Direct Admin Email Replies (Atomic 3-Table Transaction + Live Delivery Sync)
+// ============================================================================
+
+interface InquiryReplyJoinRow {
+  id: string;
+  inquiry_id: string;
+  subject: string;
+  body: string;
+  replied_by: string;
+  replied_by_name: string;
+  replied_by_email: string;
+  email_notification_id: string | null;
+  delivery_status: 'QUEUED' | 'SENT' | 'FAILED' | 'CANCELLED' | null;
+  delivery_error: string | null;
+  sent_at: Date | string | null;
+  created_at: Date | string;
+}
+
+function mapReplyRow(row: InquiryReplyJoinRow): InquiryReplyDto {
+  return {
+    id: row.id,
+    inquiryId: row.inquiry_id,
+    subject: row.subject,
+    body: row.body,
+    repliedById: row.replied_by,
+    repliedByName: row.replied_by_name,
+    repliedByEmail: row.replied_by_email,
+    emailNotificationId: row.email_notification_id,
+    deliveryStatus: row.delivery_status,
+    deliveryError: row.delivery_error,
+    sentAt: row.sent_at ? toIso(row.sent_at) : null,
+    createdAt: toIso(row.created_at),
+  };
+}
+
+export async function findInquiryReplies(
+  agencyId: string,
+  inquiryId: string
+): Promise<InquiryReplyDto[]> {
+  const res = await query<InquiryReplyJoinRow>(
+    `SELECT
+       r.id,
+       r.inquiry_id,
+       r.subject,
+       r.body,
+       r.replied_by,
+       u.full_name AS replied_by_name,
+       u.email AS replied_by_email,
+       r.email_notification_id,
+       en.status::text AS delivery_status,
+       en.error_message AS delivery_error,
+       en.sent_at,
+       r.created_at
+     FROM inquiry_replies r
+     JOIN users u ON u.id = r.replied_by
+     LEFT JOIN email_notifications en ON en.id = r.email_notification_id
+     WHERE r.agency_id = $1 AND r.inquiry_id = $2
+     ORDER BY r.created_at ASC`,
+    [agencyId, inquiryId]
+  );
+
+  return res.rows.map(mapReplyRow);
+}
+
+/**
+ * Atomic 3-Table Transaction for Direct Admin Email Replies:
+ * 1. Double-click duplicate guard (identical body within last 10 seconds -> 409)
+ * 2. Queue outgoing email in email_notifications (with replyTo = agencies.contact_email)
+ * 3. Insert reply record in inquiry_replies linked to email_notification_id & replied_by
+ * 4. Conditional status update: PENDING -> REVIEWING (never downgrades QUOTED/CONVERTED) or CLOSED if markAsClosed
+ * 5. Record INQUIRY_REPLIED in immutable audit_logs
+ */
+export async function createInquiryReplyTransaction(params: {
+  agencyId: string;
+  inquiryId: string;
+  actorUserId: string;
+  actorName: string;
+  ipAddress: string | null;
+  subject: string;
+  body: string;
+  markAsClosed: boolean;
+}): Promise<{ reply: InquiryReplyDto; updatedStatus: RequestStatus }> {
+  const result = await withTransaction(async (client) => {
+    // 1. Lock target inquiry scoped strictly to agency_id + fetch agency contact_email
+    const inqRes = await client.query<{
+      id: string;
+      reference_code: string;
+      full_name: string;
+      email: string;
+      status: RequestStatus;
+      agency_contact_email: string;
+    }>(
+      `SELECT
+         i.id, i.reference_code, i.full_name, i.email, i.status,
+         COALESCE(NULLIF(TRIM(a.contact_email), ''), $3) AS agency_contact_email
+       FROM inquiries i
+       JOIN agencies a ON a.id = i.agency_id
+       WHERE i.id = $1 AND i.agency_id = $2
+       FOR UPDATE OF i`,
+      [params.inquiryId, params.agencyId, env.AGENCY_NOTIFICATION_EMAIL]
+    );
+
+    const inquiry = inqRes.rows[0];
+    if (!inquiry) {
+      throw new AppError('Inquiry not found for your agency.', 404, 'INQUIRY_NOT_FOUND');
+    }
+
+    // 2. Backend Double-Click Idempotency Guard (identical reply within last 10 seconds)
+    const dupRes = await client.query<{ exists: boolean }>(
+      `SELECT EXISTS(
+         SELECT 1
+         FROM inquiry_replies
+         WHERE agency_id = $1
+           AND inquiry_id = $2
+           AND body = $3
+           AND created_at >= NOW() - INTERVAL '10 seconds'
+       ) AS exists`,
+      [params.agencyId, params.inquiryId, params.body]
+    );
+    if (dupRes.rows[0]?.exists) {
+      throw new AppError(
+        'An identical reply was just sent a few seconds ago. Please wait before sending again.',
+        409,
+        'DUPLICATE_REPLY'
+      );
+    }
+
+    // 3. Queue outgoing branded email in email_notifications with replyTo = agencies.contact_email
+    const emailNotificationId = await enqueueNotification(
+      {
+        agencyId: params.agencyId,
+        recipientEmail: inquiry.email,
+        replyToEmail: inquiry.agency_contact_email,
+        templateKey: 'INQUIRY_DIRECT_REPLY',
+        subject: params.subject,
+        payload: {
+          customerName: inquiry.full_name,
+          referenceCode: inquiry.reference_code,
+          staffName: params.actorName,
+          replyBody: params.body,
+        },
+      },
+      client
+    );
+
+    // 4. Insert reply record linked to inquiry, staff user, and email_notification
+    const replyRes = await client.query<{ id: string }>(
+      `INSERT INTO inquiry_replies (
+         agency_id, inquiry_id, replied_by, email_notification_id, subject, body
+       ) VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id`,
+      [
+        params.agencyId,
+        params.inquiryId,
+        params.actorUserId,
+        emailNotificationId,
+        params.subject,
+        params.body,
+      ]
+    );
+    const replyId = replyRes.rows[0]!.id;
+
+    // 5. Status Protection Rule:
+    //    - If markAsClosed -> CLOSED
+    //    - Otherwise ONLY transition PENDING -> REVIEWING (never downgrade QUOTED or CONVERTED)
+    let nextStatus: RequestStatus = inquiry.status;
+    if (params.markAsClosed) {
+      await client.query(
+        `UPDATE inquiries
+         SET status = 'CLOSED'::request_status, updated_at = NOW()
+         WHERE id = $1 AND agency_id = $2`,
+        [params.inquiryId, params.agencyId]
+      );
+      nextStatus = 'CLOSED';
+    } else if (inquiry.status === 'PENDING') {
+      await client.query(
+        `UPDATE inquiries
+         SET status = 'REVIEWING'::request_status, updated_at = NOW()
+         WHERE id = $1 AND agency_id = $2 AND status = 'PENDING'::request_status`,
+        [params.inquiryId, params.agencyId]
+      );
+      nextStatus = 'REVIEWING';
+    }
+
+    // 6. Record immutable audit log entry
+    await client.query(
+      `INSERT INTO audit_logs (agency_id, actor_user_id, action, entity_type, entity_id, metadata, ip_address)
+       VALUES ($1, $2, 'INQUIRY_REPLIED', 'inquiry', $3, $4::jsonb, $5)`,
+      [
+        params.agencyId,
+        params.actorUserId,
+        params.inquiryId,
+        JSON.stringify({
+          replyId,
+          emailNotificationId,
+          referenceCode: inquiry.reference_code,
+          recipientEmail: inquiry.email,
+          previousStatus: inquiry.status,
+          newStatus: nextStatus,
+        }),
+        params.ipAddress,
+      ]
+    );
+
+    return { replyId, nextStatus };
+  });
+
+  const replies = await findInquiryReplies(params.agencyId, params.inquiryId);
+  const created = replies.find((r) => r.id === result.replyId);
+  if (!created) {
+    throw new AppError('Failed to load created reply.', 500, 'INTERNAL_ERROR');
+  }
+  return { reply: created, updatedStatus: result.nextStatus };
 }

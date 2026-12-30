@@ -1,4 +1,5 @@
 import { BookPageTransition } from '@/components/common/BookPageTransition';
+import { FloatingWhatsAppButton } from '@/components/common/FloatingWhatsAppButton';
 import { PublicFooter } from '@/components/layout/footer';
 import { PublicNavbar } from '@/components/layout/navbar';
 
@@ -10,6 +11,7 @@ export default function PublicLayout({ children }: LayoutProps<'/'>) {
         <BookPageTransition>{children}</BookPageTransition>
       </main>
       <PublicFooter />
+      <FloatingWhatsAppButton />
     </div>
   );
 }

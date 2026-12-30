@@ -7,6 +7,7 @@ import {
   type BookingDto,
   type CreatedQuotationWithLinkDto,
   type InquiryDto,
+  type InquiryReplyDto,
   type RequestStatus,
   type ResourceAvailabilityDto,
 } from '@zeylanro/shared';
@@ -35,6 +36,8 @@ import {
   createAdminQuotation,
   fetchAdminInquiries,
   fetchAdminTeamResources,
+  fetchInquiryReplies,
+  sendAdminInquiryReply,
   updateAdminInquiryStatus,
   type AdminTeamResourcesDto,
 } from '@/lib/inquiries-api';
@@ -123,6 +126,16 @@ export function AdminInquiriesManager() {
   const [convertError, setConvertError] = useState<string | null>(null);
   const [convertedBooking, setConvertedBooking] = useState<BookingDto | null>(null);
 
+  // Direct Email Reply Thread & Composer state
+  const [replies, setReplies] = useState<InquiryReplyDto[]>([]);
+  const [loadingReplies, setLoadingReplies] = useState(false);
+  const [replySubject, setReplySubject] = useState('');
+  const [replyBody, setReplyBody] = useState('');
+  const [markAsClosed, setMarkAsClosed] = useState(false);
+  const [sendingReply, setSendingReply] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
+  const [replySuccess, setReplySuccess] = useState<string | null>(null);
+
   const loadInquiries = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -159,7 +172,64 @@ export function AdminInquiriesManager() {
     setConvertingQuoteId(null);
     setConvertError(null);
     setConvertedBooking(null);
+    setReplySubject(`Re: Your Inquiry to ZEYLANRO (${selected.referenceCode})`);
+    setReplyBody('');
+    setMarkAsClosed(false);
+    setReplyError(null);
+    setReplySuccess(null);
+
+    let cancelled = false;
+    setLoadingReplies(true);
+    void fetchInquiryReplies(selected.id)
+      .then((list) => {
+        if (!cancelled) setReplies(list);
+      })
+      .catch(() => {
+        if (!cancelled) setReplies([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingReplies(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selected?.id]);
+
+  const handleSendReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected || sendingReply) return;
+    setSendingReply(true);
+    setReplyError(null);
+    setReplySuccess(null);
+    try {
+      const res = await sendAdminInquiryReply(selected.id, {
+        subject: replySubject,
+        body: replyBody,
+        markAsClosed,
+      });
+      setReplies((prev) => [...prev, res.reply]);
+      setReplyBody('');
+      setMarkAsClosed(false);
+      setEditStatus(res.updatedStatus);
+      setInquiries((prev) =>
+        prev.map((item) =>
+          item.id === selected.id ? { ...item, status: res.updatedStatus } : item
+        )
+      );
+      setReplySuccess(`Reply queued for delivery to ${selected.email}.`);
+      // Refresh thread after 2.5s so the live SENT badge updates once Brevo finishes
+      setTimeout(() => {
+        void fetchInquiryReplies(selected.id)
+          .then(setReplies)
+          .catch(() => {});
+      }, 2500);
+    } catch (err) {
+      setReplyError(err instanceof Error ? err.message : 'Failed to send email reply.');
+    } finally {
+      setSendingReply(false);
+    }
+  };
 
   useEffect(() => {
     if (!convertingQuoteId || !bookingStartDate || !bookingEndDate) return;
@@ -637,6 +707,149 @@ export function AdminInquiriesManager() {
                     <p className="mt-1 whitespace-pre-line text-foreground">{selected.message}</p>
                   </div>
                 )}
+
+                {/* Direct Email Reply Thread & Composer */}
+                <div className="mt-5 border-t border-border pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Direct Email Replies ({replies.length})
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoadingReplies(true);
+                        void fetchInquiryReplies(selected.id)
+                          .then(setReplies)
+                          .finally(() => setLoadingReplies(false));
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-brand hover:underline dark:text-[#f5c542]"
+                    >
+                      <RefreshCw className={cn('size-3', loadingReplies && 'animate-spin')} />
+                      Sync Delivery Status
+                    </button>
+                  </div>
+
+                  {/* Reply History Thread */}
+                  {replies.length > 0 && (
+                    <div className="mt-3 space-y-2.5">
+                      {replies.map((rep) => (
+                        <div
+                          key={rep.id}
+                          className="border border-border bg-background/60 p-3.5 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="font-semibold text-foreground">
+                                {rep.repliedByName}
+                              </span>
+                              <span className="ml-2 text-[11px] text-muted-foreground">
+                                {new Date(rep.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                            {rep.deliveryStatus && (
+                              <span
+                                className={cn(
+                                  'border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                                  rep.deliveryStatus === 'SENT'
+                                    ? 'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                    : rep.deliveryStatus === 'FAILED'
+                                      ? 'border-rose-500/40 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                                      : 'border-amber-500/40 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                                )}
+                              >
+                                Email: {rep.deliveryStatus}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+                            Subject: {rep.subject}
+                          </p>
+                          <p className="mt-1.5 whitespace-pre-line text-foreground">{rep.body}</p>
+                          {rep.deliveryError && (
+                            <p className="mt-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                              Delivery note: {rep.deliveryError}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Direct Email Reply Form */}
+                  <form
+                    onSubmit={(e) => void handleSendReply(e)}
+                    className="mt-3 space-y-3 border border-border bg-background/40 p-4"
+                  >
+                    <p className="text-xs font-bold text-foreground">
+                      Reply Directly to {selected.email}
+                    </p>
+
+                    {replyError && (
+                      <div className="border border-rose-500/40 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                        {replyError}
+                      </div>
+                    )}
+                    {replySuccess && (
+                      <div className="border border-emerald-600/30 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        {replySuccess}
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-muted-foreground">
+                        Email Subject
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={255}
+                        value={replySubject}
+                        onChange={(e) => setReplySubject(e.target.value)}
+                        className="mt-1 w-full border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-brand focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-muted-foreground">
+                        Reply Message
+                      </label>
+                      <textarea
+                        required
+                        rows={4}
+                        maxLength={5000}
+                        value={replyBody}
+                        onChange={(e) => setReplyBody(e.target.value)}
+                        placeholder={`Write your reply to ${selected.fullName}...`}
+                        className="mt-1 w-full border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-brand focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-foreground">
+                        <input
+                          type="checkbox"
+                          checked={markAsClosed}
+                          onChange={(e) => setMarkAsClosed(e.target.checked)}
+                          className="accent-brand"
+                        />
+                        Mark inquiry as Closed after sending
+                      </label>
+
+                      <button
+                        type="submit"
+                        disabled={sendingReply || replyBody.trim().length < 2}
+                        className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                      >
+                        {sendingReply ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Send className="size-3.5" />
+                        )}
+                        {sendingReply ? 'Sending...' : 'Send Reply Email'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
 
                 {/* Existing Quotations History */}
                 {selected.quotations.length > 0 && (

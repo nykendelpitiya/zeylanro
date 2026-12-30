@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../../config/env';
 import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
@@ -32,8 +32,29 @@ const publicQuoteResponseLimiter = rateLimit({
   },
 });
 
-// Public Write-Only Postbox + Secret-Tokenized Quotation Access (NO requireAuth)
+const publicContactLimiter = rateLimit({
+  windowMs: env.CONTACT_RATE_LIMIT_WINDOW_MS,
+  max: env.CONTACT_RATE_LIMIT_MAX,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'You have sent too many messages recently. Please wait 15 minutes before trying again.',
+    },
+  },
+});
+
+// Public Write-Only Postbox + Secret-Tokenized Quotation Access (NO requireAuth, NO GET /contact)
 export const publicInquiriesRouter = Router();
+
+publicInquiriesRouter.post(
+  '/contact',
+  publicContactLimiter,
+  express.json({ limit: '20kb' }),
+  inquiriesController.submitPublicContactHandler
+);
 
 publicInquiriesRouter.post(
   '/inquiries',
@@ -58,7 +79,12 @@ export const adminInquiriesRouter = Router();
 adminInquiriesRouter.use(
   '/inquiries',
   requireAuth,
-  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF')
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF'),
+  (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    next();
+  }
 );
 
 adminInquiriesRouter.get('/inquiries', inquiriesController.listAdminInquiriesHandler);
@@ -68,6 +94,8 @@ adminInquiriesRouter.patch(
   '/inquiries/:id/status',
   inquiriesController.updateAdminInquiryStatusHandler
 );
+adminInquiriesRouter.get('/inquiries/:id/replies', inquiriesController.listInquiryRepliesHandler);
+adminInquiriesRouter.post('/inquiries/:id/replies', inquiriesController.sendInquiryReplyHandler);
 adminInquiriesRouter.post(
   '/inquiries/:id/quotations',
   inquiriesController.createQuotationHandler
