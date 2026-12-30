@@ -9,7 +9,11 @@ import {
 
 // Strict AGENCY_ADMIN+ RBAC per Feature 10 spec
 export const adminNotificationsRouter = Router();
-adminNotificationsRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN'));
+adminNotificationsRouter.use(
+  '/notifications',
+  requireAuth,
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN')
+);
 
 adminNotificationsRouter.get('/notifications', listAdminNotificationsController);
 adminNotificationsRouter.post('/notifications/:id/resend', resendNotificationController);

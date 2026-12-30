@@ -3,8 +3,8 @@ import { RoleDashboardOverview } from '@/features/dashboard';
 import { requireServerSession } from '@/lib/server-auth';
 
 export const metadata: Metadata = {
-  title: 'Staff Member Dashboard',
-  description: 'Assigned customer inquiries, quotation updates, and daily operational tasks.',
+  title: 'Staff Dashboard',
+  description: 'Travel coordinator workspace for quotation requests, customer CRM, and confirmed bookings.',
 };
 
 export default async function StaffDashboardPage() {
@@ -13,29 +13,29 @@ export default async function StaffDashboardPage() {
   return (
     <RoleDashboardOverview
       user={user}
-      eyebrow="Daily Operations"
-      heading="Staff Member Dashboard"
-      description="Handle assigned customer inquiries, quotation updates, and daily trip coordination"
+      eyebrow="Travel Coordination"
+      heading="Travel Coordinator Dashboard"
+      description="Respond to private inquiries, prepare custom quotations, and coordinate confirmed trips"
       cards={[
         {
-          label: 'Assigned Inquiries',
-          value: 'Quotation Queue',
-          detail: 'Inspect traveler itineraries, passenger counts, and luggage specs',
+          label: 'Inquiries & Quotes',
+          value: 'Private Inbox',
+          detail: 'Review new Smart Trip Planner requests and send secure tokenized quote links',
         },
         {
-          label: 'Quotation Updates',
-          value: 'Draft & Revise',
-          detail: 'Prepare itemized quotes and share secure customer review links',
+          label: 'Bookings & Trips',
+          value: 'Trip Lifecycle',
+          detail: 'Convert accepted quotes into confirmed bookings with conflict-free vehicle & driver checks',
         },
         {
-          label: 'Customer Follow-Up',
-          value: 'WhatsApp & CRM',
-          detail: 'Track traveler preferences, notes, and booking confirmations',
+          label: 'Customers (CRM)',
+          value: '360° Profiles',
+          detail: 'Inspect repeat traveler histories, WhatsApp contacts, and private coordination notes',
         },
         {
-          label: 'Daily Trips',
-          value: 'Active Schedules',
-          detail: 'Stay on top of upcoming pickups, transfers, and active tours',
+          label: 'Zero-Commission Pledge',
+          value: 'Verified Service',
+          detail: 'Ensure transparent pricing and direct driver coordination on every itinerary',
         },
       ]}
     />

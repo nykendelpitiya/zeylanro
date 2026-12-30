@@ -25,7 +25,11 @@ publicFleetRouter.get('/fleet', listPublicFleetController);
 
 export const adminFleetRouter = Router();
 
-adminFleetRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER'));
+adminFleetRouter.use(
+  ['/fleet', '/drivers', '/guides'],
+  requireAuth,
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER')
+);
 
 // Vehicles & Maintenance Blocks
 adminFleetRouter.get('/fleet', listAdminVehiclesController);

@@ -56,6 +56,7 @@ publicInquiriesRouter.post(
 export const adminInquiriesRouter = Router();
 
 adminInquiriesRouter.use(
+  '/inquiries',
   requireAuth,
   requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF')
 );

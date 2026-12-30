@@ -9,3 +9,4 @@ export * from './schemas/booking.schema';
 export * from './schemas/crm.schema';
 export * from './schemas/finance.schema';
 export * from './schemas/notification.schema';
+export * from './schemas/admin.schema';

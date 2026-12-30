@@ -27,7 +27,11 @@ publicCatalogRouter.get('/packages/:slug', getPublicPackageBySlugController);
 
 export const adminCatalogRouter = Router();
 
-adminCatalogRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN'));
+adminCatalogRouter.use(
+  ['/destinations', '/routes', '/packages'],
+  requireAuth,
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN')
+);
 
 adminCatalogRouter.get('/destinations', listAdminDestinationsController);
 adminCatalogRouter.post('/destinations', createAdminDestinationController);

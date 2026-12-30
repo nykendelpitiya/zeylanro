@@ -54,12 +54,17 @@ interface AnalyticsChartsPanelProps {
 }
 
 export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelProps) {
+  const [mounted, setMounted] = useState(false);
   const [monthsWindow, setMonthsWindow] = useState<6 | 12>(6);
   const [overview, setOverview] = useState<AnalyticsOverviewDto | null>(null);
   const [monthly, setMonthly] = useState<MonthlyPerformanceDto | null>(null);
   const [utilization, setUtilization] = useState<AnalyticsUtilizationDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
@@ -81,10 +86,11 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
   }, [monthsWindow]);
 
   useEffect(() => {
+    if (!mounted) return;
     void loadAnalytics();
-  }, [loadAnalytics]);
+  }, [mounted, loadAnalytics]);
 
-  if (loading && !overview) {
+  if (!mounted || (loading && !overview)) {
     return (
       <div className="flex items-center justify-center gap-2 border border-border bg-card py-16 text-xs text-muted-foreground">
         <Loader2 className="size-4 animate-spin text-brand" />

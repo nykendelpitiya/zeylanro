@@ -12,7 +12,11 @@ import {
 
 // Strict MANAGER+ RBAC: Standard STAFF accounts cannot access revenue, profit, or expenses
 export const adminFinanceRouter = Router();
-adminFinanceRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER'));
+adminFinanceRouter.use(
+  ['/expenses', '/analytics'],
+  requireAuth,
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER')
+);
 
 adminFinanceRouter.get('/expenses', listExpensesController);
 adminFinanceRouter.post('/expenses', createExpenseController);

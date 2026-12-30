@@ -9,7 +9,11 @@ import {
 
 export const adminCrmRouter = Router();
 
-adminCrmRouter.use(requireAuth, requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF'));
+adminCrmRouter.use(
+  '/customers',
+  requireAuth,
+  requireRole('SUPER_ADMIN', 'AGENCY_ADMIN', 'MANAGER', 'STAFF')
+);
 
 adminCrmRouter.get('/customers', listCustomersController);
 adminCrmRouter.get('/customers/:id', getCustomer360Controller);
