@@ -20,6 +20,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageSquare,
   MessageSquareQuote,
   ShieldCheck,
   Users,
@@ -45,6 +46,7 @@ import {
 const NAV_ICONS: Record<DashboardNavIconKey, typeof LayoutDashboard> = {
   overview: LayoutDashboard,
   requests: Inbox,
+  messages: MessageSquare,
   quotations: FileSpreadsheet,
   bookings: CalendarCheck2,
   customers: Users,
