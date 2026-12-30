@@ -1,13 +1,17 @@
 import crypto from 'crypto';
 import type {
   CreatedQuotationWithLinkDto,
+  CreateInquiryReplyInput,
   CreatePublicInquiryInput,
   CreateQuotationInput,
   InquiryDto,
+  InquiryReplyDto,
+  PublicContactReceiptDto,
   PublicInquiryReceiptDto,
   PublicQuotationViewDto,
   RequestStatus,
   RespondToQuotationInput,
+  SubmitPublicContactInput,
 } from '@zeylanro/shared';
 import { env } from '../../config/env';
 import { triggerNotificationDrainAsync } from '../../jobs/email-scheduler.job';
@@ -348,4 +352,146 @@ export async function respondToPublicQuotation(
         ? 'Thank you! Your quotation has been accepted. Our Colombo team will confirm your booking shortly.'
         : 'Thank you! We received your requested changes and will send an updated quote soon.',
   };
+}
+
+// ============================================================================
+// 5. Public Write-Only Contact Us Submission (Zero-Leakage + Bot Guardrails)
+// ============================================================================
+
+export async function submitPublicContact(
+  input: SubmitPublicContactInput,
+  sourceIp: string | null
+): Promise<PublicContactReceiptDto> {
+  // 1. Silent honeypot trap: return fake 200 receipt without DB write
+  if (input.zey_hp_contact && input.zey_hp_contact.trim().length > 0) {
+    return {
+      referenceCode: generateBookingCode(env.INQUIRY_REFERENCE_PREFIX, 4),
+    };
+  }
+
+  // 2. Minimum Fill-Time Check (reject automated bots completing under 3 seconds)
+  if (
+    typeof input.formLoadedAt === 'number' &&
+    env.CONTACT_MIN_FILL_TIME_MS > 0 &&
+    Date.now() - input.formLoadedAt < env.CONTACT_MIN_FILL_TIME_MS
+  ) {
+    throw new AppError(
+      'Please take a moment to review your message before submitting.',
+      400,
+      'SUBMISSION_TOO_FAST'
+    );
+  }
+
+  const agencyId = await inquiriesRepo.resolveDefaultAgencyId();
+  if (!agencyId) {
+    throw new AppError(
+      'Service is temporarily unavailable. Please try again shortly.',
+      503,
+      'AGENCY_NOT_FOUND'
+    );
+  }
+
+  const referenceCode = await generateUniqueInquiryCode(agencyId);
+
+  const formattedMessage = input.travelDates
+    ? `Approximate Travel Dates: ${input.travelDates}\n\n${input.message}`
+    : input.message;
+
+  const inserted = await inquiriesRepo.insertPublicInquiry({
+    agencyId,
+    referenceCode,
+    input: {
+      inquiryType: 'GENERAL_CONTACT',
+      fullName: input.name,
+      email: input.email,
+      phone: input.phone || undefined,
+      whatsapp: input.phone || undefined,
+      country: input.country || undefined,
+      packageTitle: input.subject,
+      routeStops: [],
+      adults: 1,
+      children: 0,
+      largeBags: 0,
+      mediumBags: 0,
+      cabinBags: 0,
+      message: formattedMessage,
+      website: '',
+    },
+    sourceIp,
+  });
+
+  // Queue non-blocking confirmation & admin alert emails
+  await Promise.all([
+    enqueueNotification({
+      agencyId,
+      recipientEmail: env.AGENCY_NOTIFICATION_EMAIL,
+      replyToEmail: input.email,
+      templateKey: 'INQUIRY_RECEIVED_ADMIN',
+      subject: `[${inserted.referenceCode}] New Contact Message: ${input.subject}`,
+      payload: {
+        referenceCode: inserted.referenceCode,
+        inquiryType: 'GENERAL_CONTACT',
+        fullName: input.name,
+        email: input.email,
+        whatsapp: input.phone || null,
+        country: input.country || null,
+        summaryLine: input.travelDates ? `${input.subject} (${input.travelDates})` : input.subject,
+        message: formattedMessage,
+      },
+    }),
+    enqueueNotification({
+      agencyId,
+      recipientEmail: input.email,
+      templateKey: 'INQUIRY_RECEIVED_TOURIST',
+      subject: `We Received Your Message (${inserted.referenceCode}) — ZEYLANRO Travels`,
+      payload: {
+        referenceCode: inserted.referenceCode,
+        fullName: input.name,
+        country: input.country || null,
+        summaryLine: input.subject,
+      },
+    }),
+  ]);
+  triggerNotificationDrainAsync();
+
+  // Minimal zero-leakage confirmation payload ONLY
+  return {
+    referenceCode: inserted.referenceCode,
+  };
+}
+
+// ============================================================================
+// 6. Direct Admin Email Replies (Thread + Atomic Send)
+// ============================================================================
+
+export async function listInquiryReplies(
+  agencyId: string,
+  inquiryId: string
+): Promise<InquiryReplyDto[]> {
+  return inquiriesRepo.findInquiryReplies(agencyId, inquiryId);
+}
+
+export async function sendInquiryReply(params: {
+  agencyId: string;
+  inquiryId: string;
+  actorUserId: string;
+  actorName: string;
+  ipAddress: string | null;
+  input: CreateInquiryReplyInput;
+}): Promise<{ reply: InquiryReplyDto; updatedStatus: RequestStatus }> {
+  const result = await inquiriesRepo.createInquiryReplyTransaction({
+    agencyId: params.agencyId,
+    inquiryId: params.inquiryId,
+    actorUserId: params.actorUserId,
+    actorName: params.actorName,
+    ipAddress: params.ipAddress,
+    subject: params.input.subject,
+    body: params.input.body,
+    markAsClosed: params.input.markAsClosed ?? false,
+  });
+
+  // Dispatch immediately in background via Brevo SMTP
+  triggerNotificationDrainAsync();
+
+  return result;
 }

@@ -271,3 +271,105 @@ export interface PublicQuotationViewDto {
   items: QuotationItemDto[];
   createdAt: string;
 }
+
+// ============================================================================
+// Public Contact Us (Zero-Leakage) & Direct Admin Email Replies
+// ============================================================================
+
+function stripContactHtml(value: string): string {
+  return value.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
+}
+
+export const CONTACT_INQUIRY_TOPICS = [
+  'General Travel Question',
+  'Custom Tour & Itinerary Help',
+  'Vehicle & Chauffeur Inquiry',
+  'Existing Quotation / Booking Support',
+  'Partnership / Other',
+] as const;
+
+export const submitPublicContactSchema = z.object({
+  name: z
+    .string()
+    .transform(stripContactHtml)
+    .pipe(z.string().min(2, 'Please enter your name').max(100, 'Name must be 100 characters or fewer')),
+  email: z
+    .string()
+    .trim()
+    .email('Please enter a valid email address')
+    .max(150, 'Email must be 150 characters or fewer')
+    .transform((v) => v.toLowerCase()),
+  phone: z
+    .string()
+    .transform(stripContactHtml)
+    .pipe(z.string().max(40, 'WhatsApp number must be 40 characters or fewer'))
+    .optional()
+    .or(z.literal('')),
+  country: z
+    .string()
+    .transform(stripContactHtml)
+    .pipe(z.string().max(100, 'Country must be 100 characters or fewer'))
+    .optional()
+    .or(z.literal('')),
+  travelDates: z
+    .string()
+    .transform(stripContactHtml)
+    .pipe(z.string().max(100, 'Travel dates must be 100 characters or fewer'))
+    .optional()
+    .or(z.literal('')),
+  subject: z
+    .string()
+    .transform(stripContactHtml)
+    .pipe(z.string().min(2, 'Please select an inquiry topic').max(150)),
+  message: z
+    .string()
+    .transform((v) => v.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim())
+    .pipe(
+      z
+        .string()
+        .min(5, 'Please write a short message')
+        .max(2000, 'Message cannot exceed 2000 characters')
+    ),
+  /** Client render timestamp (ms) used for >= 3-second minimum fill-time bot check */
+  formLoadedAt: z.coerce.number().int().positive().optional(),
+  /** Non-autofillable hidden honeypot — must remain empty for human visitors */
+  zey_hp_contact: z.string().max(200).optional().default(''),
+});
+
+export type SubmitPublicContactInput = z.infer<typeof submitPublicContactSchema>;
+
+/** Minimal zero-leakage confirmation receipt returned by POST /api/public/contact */
+export interface PublicContactReceiptDto {
+  referenceCode: string;
+}
+
+export const createInquiryReplySchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(3, 'Email subject is required')
+    .max(255, 'Subject cannot exceed 255 characters'),
+  body: z
+    .string()
+    .trim()
+    .min(2, 'Reply message is required')
+    .max(5000, 'Reply cannot exceed 5000 characters'),
+  markAsClosed: z.boolean().optional().default(false),
+});
+
+export type CreateInquiryReplyInput = z.infer<typeof createInquiryReplySchema>;
+
+export interface InquiryReplyDto {
+  id: string;
+  inquiryId: string;
+  subject: string;
+  body: string;
+  repliedById: string;
+  repliedByName: string;
+  repliedByEmail: string;
+  emailNotificationId: string | null;
+  deliveryStatus: 'QUEUED' | 'SENT' | 'FAILED' | 'CANCELLED' | null;
+  deliveryError: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}

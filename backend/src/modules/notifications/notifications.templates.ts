@@ -120,6 +120,30 @@ export function renderNotificationEmailHtml(
       });
     }
 
+    case 'INQUIRY_DIRECT_REPLY': {
+      const customerName = str(payload, 'customerName', 'Traveler');
+      const refCode = str(payload, 'referenceCode', 'ZR-0000');
+      const staffName = str(payload, 'staffName', 'ZEYLANRO Travel Specialist');
+      const replyBody = typeof payload.replyBody === 'string' ? payload.replyBody.trim() : '';
+
+      return renderZeylanroEmail({
+        eyebrow: 'Response From Colombo Desk',
+        heading: 'Reply to Your Sri Lanka Inquiry',
+        greeting: `Warm greetings, ${customerName}`,
+        intro: `Thank you for reaching out to ZEYLANRO Travels. ${staffName} has responded to your inquiry (${refCode}) below:`,
+        badgeLabel: 'Inquiry Reference',
+        badgeValue: refCode,
+        details: [
+          { label: 'Handled By', value: staffName },
+          { label: 'Reference Code', value: refCode, highlight: true },
+        ],
+        noteTitle: 'Message From Our Team',
+        noteBody: replyBody,
+        footerHint:
+          'Simply reply directly to this email if you have any follow-up questions — your message goes straight to our Colombo team.',
+      });
+    }
+
     case 'QUOTATION_LINK_SENT': {
       const touristName = str(payload, 'touristName', 'Traveler');
       const quoteNumber = str(payload, 'quoteNumber', 'ZQ-0000');
