@@ -15,7 +15,7 @@ export default async function AgencyAdminDashboardPage() {
       user={user}
       eyebrow="Agency Operations"
       heading="Agency Administrator Dashboard"
-      description="Oversee staff, customers, quotations, bookings, CMS, and resources"
+      description="Daily operations, inquiries, bookings, and guest reviews at a glance."
       cards={[
         {
           label: 'Agency Workspace',

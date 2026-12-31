@@ -7,11 +7,8 @@ export function MainNavBar() {
   return (
     <div className="sticky top-0 z-40 bg-brand text-white shadow-sm">
       <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center lg:hidden">
           <MobileNavDrawer />
-          <span className="text-xs font-semibold uppercase tracking-wider text-white/90">
-            Menu
-          </span>
         </div>
 
         <nav

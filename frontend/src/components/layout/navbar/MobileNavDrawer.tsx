@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Phone, X } from 'lucide-react';
 import { CurrencySelector, LanguageSelector } from '@/components/preferences';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { StackedMenuIcon } from '@/components/ui/StackedMenuIcon';
 import {
   Sheet,
   SheetClose,
@@ -26,15 +27,14 @@ export function MobileNavDrawer() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-white/15 hover:text-white lg:hidden"
+          <button
+            type="button"
+            className="inline-flex cursor-pointer items-center justify-center px-1 py-1 transition-opacity hover:opacity-85 lg:hidden"
             aria-label="Open navigation menu"
           />
         }
       >
-        <Menu className="size-5" />
+        <StackedMenuIcon variant="light" />
       </SheetTrigger>
 
       <SheetContent

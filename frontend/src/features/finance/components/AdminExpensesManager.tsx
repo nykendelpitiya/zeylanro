@@ -10,15 +10,15 @@ import {
   type SupportedCurrency,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   BarChart3,
   Edit3,
   Loader2,
-  Plus,
   Receipt,
   RefreshCw,
   Trash2,
-  X,
 } from 'lucide-react';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import { fetchAdminBookings } from '@/lib/bookings-api';
 import {
   createAdminExpense,
@@ -79,8 +79,30 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
   }, [categoryFilter, startDateFilter, endDateFilter]);
 
   useEffect(() => {
-    void loadExpenses();
-  }, [loadExpenses]);
+    let cancelled = false;
+    void fetchAdminExpenses({
+      category: categoryFilter,
+      startDate: startDateFilter || undefined,
+      endDate: endDateFilter || undefined,
+    })
+      .then((data) => {
+        if (!cancelled) {
+          setExpenses(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load expenses.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryFilter, startDateFilter, endDateFilter]);
 
   useEffect(() => {
     void Promise.all([
@@ -172,8 +194,8 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
   return (
     <div className="space-y-6">
       {/* Header & Tabs */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="text-center sm:text-left">
           <h1 className="font-serif text-2xl font-bold text-foreground">
             Expenses &amp; Financial Analytics
           </h1>
@@ -182,34 +204,14 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('expenses')}
-            className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'expenses'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            <Receipt className="size-3.5" />
-            Expense Logger
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('analytics')}
-            className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 border px-4 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'analytics'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            <BarChart3 className="size-3.5" />
-            Analytics &amp; Reports
-          </button>
-        </div>
+        <SwipeableTabStrip
+          tabs={[
+            { id: 'expenses', label: 'Expense Logger', icon: Receipt },
+            { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
+          ]}
+          activeId={activeTab}
+          onChange={setActiveTab}
+        />
       </div>
 
       {activeTab === 'analytics' ? (
@@ -217,7 +219,7 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
       ) : (
         <div className="space-y-5">
           {/* Expense Filter & Add Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-4">
+          <div className="dashboard-panel flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <select
                 value={categoryFilter}
@@ -248,14 +250,14 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
               <button
                 type="button"
                 onClick={() => void loadExpenses()}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground"
+                className="btn-dash-secondary"
               >
                 <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-                Refresh
+                <span>Refresh</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <span className="font-mono text-xs font-bold text-foreground">
                 Total: ${totalFilteredUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
               </span>
@@ -270,10 +272,10 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
                     setShowForm(true);
                   }
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white"
+                className="btn-dash-primary"
               >
-                {showForm ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
-                {showForm ? 'Close' : 'Log Expense'}
+                <span>{showForm ? 'Close' : 'Log Expense'}</span>
+                <ArrowRight className="size-3.5" />
               </button>
             </div>
           </div>
@@ -286,7 +288,7 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
 
           {/* Add / Edit Expense Form */}
           {showForm && (
-            <form onSubmit={handleSubmit} className="border border-brand/40 bg-card p-5">
+            <form onSubmit={handleSubmit} className="dashboard-panel border-brand/35 p-5">
               <h2 className="border-b border-border pb-3 font-serif text-lg font-bold text-foreground">
                 {editingId ? 'Edit Operational Expense (Audit Logged)' : 'Log Operational Expense'}
               </h2>
@@ -443,30 +445,31 @@ export function AdminExpensesManager({ initialTab = 'expenses' }: AdminExpensesM
                 />
               </div>
 
-              <div className="mt-4 flex justify-end gap-2">
+              <div className="mt-5 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setShowForm(false);
                     resetForm();
                   }}
-                  className="cursor-pointer border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground"
+                  className="btn-dash-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="cursor-pointer bg-brand px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                  className="btn-dash-primary"
                 >
-                  {saving ? 'Saving...' : editingId ? 'Update Expense' : 'Record Expense'}
+                  <span>{saving ? 'Saving...' : editingId ? 'Update Expense' : 'Record Expense'}</span>
+                  <ArrowRight className="size-3.5" />
                 </button>
               </div>
             </form>
           )}
 
           {/* Expense Ledger Table */}
-          <div className="overflow-x-auto border border-border bg-card">
+          <div className="dashboard-panel overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-14 text-xs text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-brand" />

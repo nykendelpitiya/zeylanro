@@ -5,6 +5,7 @@ import {
   Playfair_Display,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
+import { MotionChoreographer } from '@/components/common/MotionChoreographer';
 import { PreferencesProvider } from '@/components/preferences';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { cn } from '@/lib/utils';
@@ -88,7 +89,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>
-          <PreferencesProvider>{children}</PreferencesProvider>
+          <PreferencesProvider>
+            <MotionChoreographer />
+            {children}
+          </PreferencesProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
@@ -30,13 +30,18 @@ export function CatalogImage({
   priority = false,
   className,
 }: CatalogImageProps) {
-  const [stage, setStage] = useState<'primary' | 'fallback' | 'gradient'>(
-    src ? 'primary' : fallbackSrc ? 'fallback' : 'gradient'
-  );
+  const sourceKey = `${src ?? ''}|${fallbackSrc ?? ''}`;
+  const [override, setOverride] = useState<{
+    key: string;
+    stage: 'fallback' | 'gradient';
+  } | null>(null);
 
-  useEffect(() => {
-    setStage(src ? 'primary' : fallbackSrc ? 'fallback' : 'gradient');
-  }, [src, fallbackSrc]);
+  const baseStage: 'primary' | 'fallback' | 'gradient' = src
+    ? 'primary'
+    : fallbackSrc
+      ? 'fallback'
+      : 'gradient';
+  const stage = override && override.key === sourceKey ? override.stage : baseStage;
 
   const activeSrc =
     stage === 'primary' ? src : stage === 'fallback' ? fallbackSrc : null;
@@ -61,9 +66,9 @@ export function CatalogImage({
       sizes={sizes}
       onError={() => {
         if (stage === 'primary' && fallbackSrc && fallbackSrc !== src) {
-          setStage('fallback');
+          setOverride({ key: sourceKey, stage: 'fallback' });
         } else {
-          setStage('gradient');
+          setOverride({ key: sourceKey, stage: 'gradient' });
         }
       }}
       className={cn(

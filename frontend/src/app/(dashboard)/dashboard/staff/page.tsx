@@ -15,7 +15,7 @@ export default async function StaffDashboardPage() {
       user={user}
       eyebrow="Travel Coordination"
       heading="Travel Coordinator Dashboard"
-      description="Respond to private inquiries, prepare custom quotations, and coordinate confirmed trips"
+      description="Live inquiries, upcoming departures, and traveler coordination queues."
       cards={[
         {
           label: 'Inquiries & Quotes',

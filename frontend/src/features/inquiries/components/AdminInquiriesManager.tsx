@@ -18,7 +18,6 @@ import {
   Car,
   Check,
   Copy,
-  FileText,
   Loader2,
   Mail,
   MapPin,
@@ -158,31 +157,73 @@ export function AdminInquiriesManager() {
     }
   }, [typeFilter, statusFilter]);
 
-  useEffect(() => {
-    void loadInquiries();
-  }, [loadInquiries]);
-
-  const selected = inquiries.find((i) => i.id === selectedId) ?? null;
-
-  useEffect(() => {
-    if (!selected) return;
-    setEditStatus(selected.status);
-    setEditNotes(selected.staffNotes ?? '');
+  const applySelectedInquiry = useCallback((inq: InquiryDto | null) => {
+    setSelectedId(inq?.id ?? null);
+    if (!inq) {
+      setReplies([]);
+      return;
+    }
+    setEditStatus(inq.status);
+    setEditNotes(inq.staffNotes ?? '');
     setShowBuilder(false);
     setCreatedQuote(null);
     setCopiedLink(false);
     setConvertingQuoteId(null);
     setConvertError(null);
     setConvertedBooking(null);
-    setReplySubject(`Re: Your Inquiry to ZEYLANRO (${selected.referenceCode})`);
+    setReplySubject(`Re: Your Inquiry to ZEYLANRO (${inq.referenceCode})`);
     setReplyBody('');
     setMarkAsClosed(false);
     setReplyError(null);
     setReplySuccess(null);
+  }, []);
 
+  useEffect(() => {
     let cancelled = false;
-    setLoadingReplies(true);
-    void fetchInquiryReplies(selected.id)
+    void fetchAdminInquiries({ type: typeFilter, status: statusFilter })
+      .then((data) => {
+        if (cancelled) return;
+        setInquiries(data);
+        setError(null);
+        setSelectedId((prev) => {
+          const next = (prev && data.find((i) => i.id === prev)) || data[0] || null;
+          if (next && next.id !== prev) {
+            setEditStatus(next.status);
+            setEditNotes(next.staffNotes ?? '');
+            setShowBuilder(false);
+            setCreatedQuote(null);
+            setCopiedLink(false);
+            setConvertingQuoteId(null);
+            setConvertError(null);
+            setConvertedBooking(null);
+            setReplySubject(`Re: Your Inquiry to ZEYLANRO (${next.referenceCode})`);
+            setReplyBody('');
+            setMarkAsClosed(false);
+            setReplyError(null);
+            setReplySuccess(null);
+          }
+          return next?.id ?? null;
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load inquiries.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [typeFilter, statusFilter]);
+
+  const selected = inquiries.find((i) => i.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    void fetchInquiryReplies(selectedId)
       .then((list) => {
         if (!cancelled) setReplies(list);
       })
@@ -196,7 +237,7 @@ export function AdminInquiriesManager() {
     return () => {
       cancelled = true;
     };
-  }, [selected?.id]);
+  }, [selectedId]);
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,15 +277,15 @@ export function AdminInquiriesManager() {
   useEffect(() => {
     if (!convertingQuoteId || !bookingStartDate || !bookingEndDate) return;
     if (bookingEndDate < bookingStartDate) {
-      setBookingAvailability(null);
       return;
     }
     let cancelled = false;
-    setLoadingAvailability(true);
-    setConvertError(null);
     void fetchResourceAvailability(bookingStartDate, bookingEndDate)
       .then((res) => {
-        if (!cancelled) setBookingAvailability(res);
+        if (!cancelled) {
+          setBookingAvailability(res);
+          setConvertError(null);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -413,7 +454,7 @@ export function AdminInquiriesManager() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Bar */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="dashboard-panel flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
         <div>
           <h1 className="font-serif text-2xl font-bold text-foreground">
             Private Inquiries &amp; Quotations
@@ -450,10 +491,10 @@ export function AdminInquiriesManager() {
           <button
             type="button"
             onClick={() => void loadInquiries()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+            className="btn-dash-secondary"
           >
             <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            Refresh
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -467,7 +508,7 @@ export function AdminInquiriesManager() {
       {/* Split Master-Detail Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 4 Cols: Inquiry List */}
-        <div className="border border-border bg-card lg:col-span-4">
+        <div className="dashboard-panel lg:col-span-4">
           <div className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Inbox ({inquiries.length})
           </div>
@@ -489,7 +530,7 @@ export function AdminInquiriesManager() {
                   <li key={inq.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(inq.id)}
+                      onClick={() => applySelectedInquiry(inq)}
                       className={cn(
                         'w-full cursor-pointer px-4 py-3.5 text-left transition-colors',
                         isSelected ? 'bg-brand/[0.06]' : 'hover:bg-muted/40'
@@ -528,7 +569,7 @@ export function AdminInquiriesManager() {
         {/* Right 8 Cols: Selected Inquiry Details + Quotation Builder */}
         <div className="space-y-6 lg:col-span-8">
           {!selected ? (
-            <div className="border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+            <div className="dashboard-panel p-12 text-center text-sm text-muted-foreground">
               Select an inquiry from the inbox to inspect details or generate a private online quotation.
             </div>
           ) : (
@@ -607,7 +648,7 @@ export function AdminInquiriesManager() {
               )}
 
               {/* Inquiry Detail Card */}
-              <div className="border border-border bg-card p-6">
+              <div className="dashboard-panel p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -636,10 +677,10 @@ export function AdminInquiriesManager() {
                   <button
                     type="button"
                     onClick={openQuoteBuilder}
-                    className="btn-architectural inline-flex cursor-pointer items-center gap-2 bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                    className="btn-dash-primary"
                   >
-                    <FileText className="size-3.5" />
-                    Build Quotation
+                    <span>Build Quotation</span>
+                    <ArrowRight className="size-3.5" />
                   </button>
                 </div>
 
@@ -840,14 +881,14 @@ export function AdminInquiriesManager() {
                       <button
                         type="submit"
                         disabled={sendingReply || replyBody.trim().length < 2}
-                        className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                        className="btn-dash-primary"
                       >
+                        <span>{sendingReply ? 'Sending...' : 'Send Reply Email'}</span>
                         {sendingReply ? (
                           <Loader2 className="size-3.5 animate-spin" />
                         ) : (
-                          <Send className="size-3.5" />
+                          <ArrowRight className="size-3.5" />
                         )}
-                        {sendingReply ? 'Sending...' : 'Send Reply Email'}
                       </button>
                     </div>
                   </form>
@@ -1078,16 +1119,18 @@ export function AdminInquiriesManager() {
                                   <button
                                     type="submit"
                                     disabled={convertingBooking}
-                                    className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                                    className="btn-dash-primary"
                                   >
+                                    <span>
+                                      {convertingBooking
+                                        ? 'Confirming...'
+                                        : 'Confirm Booking & Send Email'}
+                                    </span>
                                     {convertingBooking ? (
                                       <Loader2 className="size-3.5 animate-spin" />
                                     ) : (
-                                      <CalendarCheck2 className="size-3.5" />
+                                      <ArrowRight className="size-3.5" />
                                     )}
-                                    {convertingBooking
-                                      ? 'Confirming...'
-                                      : 'Confirm Booking & Send Email'}
                                   </button>
                                 </div>
                               </form>
@@ -1133,9 +1176,10 @@ export function AdminInquiriesManager() {
                         type="button"
                         disabled={savingStatus}
                         onClick={() => void handleSaveStatus()}
-                        className="cursor-pointer bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                        className="btn-dash-primary"
                       >
-                        {savingStatus ? 'Saving...' : 'Save'}
+                        <span>{savingStatus ? 'Saving...' : 'Save'}</span>
+                        <ArrowRight className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1144,7 +1188,7 @@ export function AdminInquiriesManager() {
 
               {/* Itemized Quotation Builder Form */}
               {showBuilder && (
-                <form onSubmit={handleCreateQuotation} className="border border-brand/40 bg-card p-6">
+                <form onSubmit={handleCreateQuotation} className="dashboard-panel border-brand/35 p-6">
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <h3 className="font-serif text-xl font-bold text-foreground">
                       Build Private Online Quotation
@@ -1420,14 +1464,14 @@ export function AdminInquiriesManager() {
                     <button
                       type="submit"
                       disabled={creatingQuote}
-                      className="btn-architectural inline-flex cursor-pointer items-center gap-2 bg-brand px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-white disabled:opacity-50"
+                      className="btn-dash-primary"
                     >
+                      <span>Generate Private Quote Link</span>
                       {creatingQuote ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        <Send className="size-3.5" />
+                        <ArrowRight className="size-3.5" />
                       )}
-                      Generate Private Quote Link
                     </button>
                   </div>
                 </form>

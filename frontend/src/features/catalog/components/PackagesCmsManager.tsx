@@ -10,6 +10,7 @@ import {
   type TourPackageDto,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -288,7 +289,7 @@ export function PackagesCmsManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="dashboard-panel flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
         <div>
           <h1 className="font-serif text-2xl font-bold text-foreground sm:text-3xl">
             Tour Packages CMS
@@ -299,14 +300,14 @@ export function PackagesCmsManager({
           </p>
         </div>
 
-        <Button
+        <button
           type="button"
           onClick={openCreate}
-          className="btn-architectural h-10 cursor-pointer rounded-none bg-brand px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-dark"
+          className="btn-dash-primary w-fit"
         >
-          <Plus className="mr-1.5 size-4" />
-          New Tour Package
-        </Button>
+          <span>New Tour Package</span>
+          <ArrowRight className="size-3.5" />
+        </button>
       </div>
 
       {errorMsg && (
@@ -324,7 +325,7 @@ export function PackagesCmsManager({
       {showForm && (
         <form
           onSubmit={handleSave}
-          className="space-y-5 border border-brand/30 bg-card p-6 shadow-sm"
+          className="dashboard-panel space-y-5 border-brand/30 p-6"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-serif text-xl font-bold text-foreground">
@@ -650,7 +651,7 @@ export function PackagesCmsManager({
       )}
 
       {/* Packages Table */}
-      <div className="overflow-x-auto border border-border bg-card">
+      <div className="dashboard-panel overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             <tr>

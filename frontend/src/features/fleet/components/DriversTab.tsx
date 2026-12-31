@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import {
   STAFF_RESOURCE_STATUSES,
   type ApiSuccessResponse,
@@ -10,10 +11,10 @@ import {
 } from '@zeylanro/shared';
 import {
   AlertTriangle,
+  ArrowRight,
   Loader2,
   Pencil,
   Phone,
-  Plus,
   ShieldCheck,
   Trash2,
   UserCheck,
@@ -182,14 +183,14 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
             Track licensed drivers, contact numbers, availability status, and automatic license expiry alerts.
           </p>
         </div>
-        <Button
+        <button
           type="button"
           onClick={openCreateForm}
-          className="cursor-pointer rounded-none bg-brand text-xs font-semibold uppercase tracking-wider text-white hover:bg-brand/90"
+          className="btn-dash-primary"
         >
-          <Plus className="mr-1.5 size-4" />
-          Add Driver
-        </Button>
+          <span>Add Driver</span>
+          <ArrowRight className="size-3.5" />
+        </button>
       </div>
 
       {/* License Expiry Alert Banner */}
@@ -217,7 +218,7 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 border border-border bg-card p-5 shadow-xs"
+          className="dashboard-panel space-y-4 p-5"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="font-serif text-lg font-bold text-foreground">
@@ -344,12 +345,12 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
       )}
 
       {drivers.length === 0 ? (
-        <div className="border border-border bg-card p-10 text-center">
+        <div className="dashboard-panel p-10 text-center">
           <UserCheck className="mx-auto size-8 text-muted-foreground/60" />
           <p className="mt-3 text-sm font-semibold text-foreground">No drivers registered yet</p>
         </div>
       ) : (
-        <div className="divide-y divide-border border border-border bg-card">
+        <div className="dashboard-panel divide-y divide-border">
           {drivers.map((d) => (
             <div
               key={d.id}
@@ -357,9 +358,12 @@ export function DriversTab({ drivers, onDriversChange }: DriversTabProps) {
             >
               <div className="flex min-w-0 items-start gap-3.5">
                 {d.photoUrl ? (
-                  <img
+                  <Image
                     src={d.photoUrl}
                     alt={d.fullName}
+                    width={48}
+                    height={48}
+                    unoptimized
                     className="size-12 shrink-0 border border-border object-cover"
                   />
                 ) : (

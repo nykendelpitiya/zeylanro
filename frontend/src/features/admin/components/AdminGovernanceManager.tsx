@@ -12,20 +12,19 @@ import {
   type UserRole,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   Building2,
   ChevronLeft,
   ChevronRight,
   Loader2,
-  Plus,
   RefreshCw,
-  Save,
   ScrollText,
   ShieldCheck,
   UserCheck,
   UserX,
   Users,
-  X,
 } from 'lucide-react';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   createAdminUser,
   fetchAdminUsers,
@@ -103,23 +102,6 @@ export function AdminGovernanceManager({
     }
   }, []);
 
-  const loadSettings = useCallback(async () => {
-    setLoadingSettings(true);
-    setError(null);
-    try {
-      const data = await fetchAgencySettings();
-      setSettings(data);
-      setAgencyName(data.name);
-      setContactEmail(data.contactEmail);
-      setWhatsappNumber(data.whatsappNumber ?? '');
-      setDefaultCurrency(data.defaultCurrency);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load agency settings.');
-    } finally {
-      setLoadingSettings(false);
-    }
-  }, []);
-
   const loadAuditLogs = useCallback(async () => {
     setLoadingAudit(true);
     setError(null);
@@ -141,10 +123,71 @@ export function AdminGovernanceManager({
   }, [actionFilter, entityFilter, startDateFilter, endDateFilter, auditOffset]);
 
   useEffect(() => {
-    if (activeTab === 'staff') void loadUsers();
-    if (activeTab === 'settings') void loadSettings();
-    if (activeTab === 'audit') void loadAuditLogs();
-  }, [activeTab, loadUsers, loadSettings, loadAuditLogs]);
+    let cancelled = false;
+    if (activeTab === 'staff') {
+      void fetchAdminUsers()
+        .then((data) => {
+          if (!cancelled) {
+            setUsers(data);
+            setError(null);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Failed to load staff accounts.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingUsers(false);
+        });
+    } else if (activeTab === 'settings') {
+      void fetchAgencySettings()
+        .then((data) => {
+          if (!cancelled) {
+            setSettings(data);
+            setAgencyName(data.name);
+            setContactEmail(data.contactEmail);
+            setWhatsappNumber(data.whatsappNumber ?? '');
+            setDefaultCurrency(data.defaultCurrency);
+            setError(null);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Failed to load agency settings.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingSettings(false);
+        });
+    } else if (activeTab === 'audit') {
+      void fetchAuditLogs({
+        action: actionFilter,
+        entityType: entityFilter,
+        startDate: startDateFilter || undefined,
+        endDate: endDateFilter || undefined,
+        limit: AUDIT_PAGE_SIZE,
+        offset: auditOffset,
+      })
+        .then((data) => {
+          if (!cancelled) {
+            setAuditData(data);
+            setError(null);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Failed to load audit logs.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingAudit(false);
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, actionFilter, entityFilter, startDateFilter, endDateFilter, auditOffset]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,8 +284,8 @@ export function AdminGovernanceManager({
   return (
     <div className="space-y-6">
       {/* Header & Tabs */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="text-center sm:text-left">
           <h1 className="font-serif text-2xl font-bold text-foreground">
             Staff, Settings &amp; Audit Governance
           </h1>
@@ -251,47 +294,15 @@ export function AdminGovernanceManager({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('staff')}
-            className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'staff'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            <Users className="size-3.5" />
-            Staff Accounts
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'settings'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            <Building2 className="size-3.5" />
-            Agency Settings
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('audit')}
-            className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'audit'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            <ScrollText className="size-3.5" />
-            Audit Logs
-          </button>
-        </div>
+        <SwipeableTabStrip
+          tabs={[
+            { id: 'staff' as const, label: 'Staff Accounts', icon: Users },
+            { id: 'settings' as const, label: 'Agency Settings', icon: Building2 },
+            { id: 'audit' as const, label: 'Audit Logs', icon: ScrollText },
+          ]}
+          activeId={activeTab}
+          onChange={setActiveTab}
+        />
       </div>
 
       {successMsg && (
@@ -309,32 +320,32 @@ export function AdminGovernanceManager({
       {/* TAB 1: STAFF ACCOUNTS */}
       {activeTab === 'staff' && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-4">
+          <div className="dashboard-panel flex flex-wrap items-center justify-between gap-3 p-4">
             <p className="text-xs text-muted-foreground">
               Deactivating a staff account or downgrading their role takes effect immediately on their next request.
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => void loadUsers()}
-                className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground"
+                className="btn-dash-secondary"
               >
                 <RefreshCw className={cn('size-3.5', loadingUsers && 'animate-spin')} />
-                Refresh
+                <span>Refresh</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddUser((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white"
+                className="btn-dash-primary"
               >
-                {showAddUser ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
-                {showAddUser ? 'Close' : 'Add Staff Account'}
+                <span>{showAddUser ? 'Close' : 'Add Staff Account'}</span>
+                <ArrowRight className="size-3.5" />
               </button>
             </div>
           </div>
 
           {showAddUser && (
-            <form onSubmit={handleCreateUser} className="border border-brand/40 bg-card p-5">
+            <form onSubmit={handleCreateUser} className="dashboard-panel border-brand/35 p-5">
               <h2 className="border-b border-border pb-3 font-serif text-lg font-bold text-foreground">
                 Create New Staff Account
               </h2>
@@ -406,15 +417,16 @@ export function AdminGovernanceManager({
                 <button
                   type="submit"
                   disabled={creatingUser}
-                  className="cursor-pointer bg-brand px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                  className="btn-dash-primary"
                 >
-                  {creatingUser ? 'Creating...' : 'Create Account'}
+                  <span>{creatingUser ? 'Creating...' : 'Create Account'}</span>
+                  <ArrowRight className="size-3.5" />
                 </button>
               </div>
             </form>
           )}
 
-          <div className="overflow-x-auto border border-border bg-card">
+          <div className="dashboard-panel overflow-x-auto">
             {loadingUsers ? (
               <div className="flex items-center justify-center gap-2 py-14 text-xs text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-brand" />
@@ -515,7 +527,7 @@ export function AdminGovernanceManager({
 
       {/* TAB 2: AGENCY SETTINGS */}
       {activeTab === 'settings' && (
-        <div className="border border-border bg-card p-6">
+        <div className="dashboard-panel p-6">
           {loadingSettings ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin text-brand" />
@@ -596,10 +608,10 @@ export function AdminGovernanceManager({
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                  className="btn-dash-primary"
                 >
-                  <Save className="size-3.5" />
-                  {savingSettings ? 'Saving...' : 'Save Agency Settings'}
+                  <span>{savingSettings ? 'Saving...' : 'Save Agency Settings'}</span>
+                  <ArrowRight className="size-3.5" />
                 </button>
               </div>
             </form>
@@ -610,7 +622,7 @@ export function AdminGovernanceManager({
       {/* TAB 3: IMMUTABLE AUDIT LOGS */}
       {activeTab === 'audit' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-4">
+          <div className="dashboard-panel flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <select
                 value={actionFilter}
@@ -682,7 +694,7 @@ export function AdminGovernanceManager({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-border bg-card">
+          <div className="dashboard-panel overflow-x-auto">
             {loadingAudit ? (
               <div className="flex items-center justify-center gap-2 py-14 text-xs text-muted-foreground">
                 <Loader2 className="size-4 animate-spin text-brand" />

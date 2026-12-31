@@ -436,32 +436,45 @@ export function SmartTripPlannerClient({
     );
   }, [packages, pkgSearch]);
 
-  // Sync tripDays when both travel dates are selected
-  useEffect(() => {
-    const days = diffDaysInclusive(startDate, endDate);
-    if (days !== null) {
-      setTripDays(days);
+  const handleStartDateChange = (nextStart: string) => {
+    setStartDate(nextStart);
+    const days = diffDaysInclusive(nextStart, endDate);
+    if (days !== null) setTripDays(days);
+    if (nextStart && endDate && endDate < nextStart) {
+      setMatchError('Return date must be on or after the start date.');
+    } else {
+      setMatchError(null);
     }
-  }, [startDate, endDate]);
+  };
+
+  const handleEndDateChange = (nextEnd: string) => {
+    setEndDate(nextEnd);
+    const days = diffDaysInclusive(startDate, nextEnd);
+    if (days !== null) setTripDays(days);
+    if (startDate && nextEnd && nextEnd < startDate) {
+      setMatchError('Return date must be on or after the start date.');
+    } else {
+      setMatchError(null);
+    }
+  };
 
   // Live route estimation via POST /api/public/planner/estimate-route
   useEffect(() => {
     if (selectedStopIds.length === 0) {
-      setRouteEstimate(null);
-      setRouteError(null);
       return;
     }
 
     let cancelled = false;
-    setRouteLoading(true);
-    setRouteError(null);
 
     estimatePlannerRoute({
       destinationIds: selectedStopIds,
       tripDays,
     })
       .then((data) => {
-        if (!cancelled) setRouteEstimate(data);
+        if (!cancelled) {
+          setRouteEstimate(data);
+          setRouteError(null);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -482,13 +495,10 @@ export function SmartTripPlannerClient({
   // Live vehicle matching via POST /api/public/planner/match-vehicles
   useEffect(() => {
     if (startDate && endDate && endDate < startDate) {
-      setMatchError('Return date must be on or after the start date.');
       return;
     }
 
     let cancelled = false;
-    setMatchLoading(true);
-    setMatchError(null);
 
     matchPlannerVehicles({
       adults,
@@ -503,6 +513,7 @@ export function SmartTripPlannerClient({
       .then((data) => {
         if (cancelled) return;
         setMatchResult(data);
+        setMatchError(null);
         setSelectedVehicleId((prev) => {
           if (prev) {
             const stillValid = data.matches.find(
@@ -1176,7 +1187,7 @@ export function SmartTripPlannerClient({
                       id="planner-start-date"
                       type="date"
                       value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
+                      onChange={(e) => handleStartDateChange(e.target.value)}
                       className="mt-1.5 w-full border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-brand focus:outline-none"
                     />
                   </div>
@@ -1192,7 +1203,7 @@ export function SmartTripPlannerClient({
                       type="date"
                       value={endDate}
                       min={startDate || undefined}
-                      onChange={(e) => setEndDate(e.target.value)}
+                      onChange={(e) => handleEndDateChange(e.target.value)}
                       className="mt-1.5 w-full border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-brand focus:outline-none"
                     />
                   </div>

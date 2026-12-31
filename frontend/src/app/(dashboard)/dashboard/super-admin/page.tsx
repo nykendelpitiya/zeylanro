@@ -15,7 +15,7 @@ export default async function SuperAdminDashboardPage() {
       user={user}
       eyebrow="Platform Governance"
       heading="Super Administrator Dashboard"
-      description="Manage platform-wide agencies, permissions, and audit trails"
+      description="Real-time financial performance, fleet utilization, and agency overview."
       cards={[
         {
           label: 'Active Agency',

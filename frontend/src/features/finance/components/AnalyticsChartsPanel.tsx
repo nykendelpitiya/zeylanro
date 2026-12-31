@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type {
   AnalyticsOverviewDto,
   AnalyticsUtilizationDto,
@@ -21,7 +21,27 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Loader2, RefreshCw, TrendingUp } from 'lucide-react';
+import {
+  Gauge,
+  Loader2,
+  Receipt,
+  RefreshCw,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
+import {
+  DASHBOARD_TOOLTIP_ITEM_STYLE,
+  DASHBOARD_TOOLTIP_LABEL_STYLE,
+  DASHBOARD_TOOLTIP_STYLE,
+  SegmentedHorizontalBar,
+  SegmentedVerticalBar,
+  ZEYLANRO_CHART_COLORS,
+  ZEYLANRO_SERIES_PALETTE,
+} from '@/features/dashboard/components/DashboardChartShapes';
+import {
+  DashboardStatCard,
+  SwipeableStatStrip,
+} from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   fetchAnalyticsOverview,
   fetchAnalyticsUtilization,
@@ -29,21 +49,12 @@ import {
 } from '@/lib/finance-api';
 import { cn } from '@/lib/utils';
 
-// ZEYLANRO Brand Palette per Feature 9 Spec
-const COLOR_REVENUE = '#0f3d36'; // Deep Emerald
-const COLOR_PROFIT = '#c59b27'; // Gold
-const COLOR_EXPENSE = '#e11d48'; // Rose / Coral
+// ZEYLANRO Brand Chart Palette
+const COLOR_REVENUE = ZEYLANRO_CHART_COLORS.maroon;
+const COLOR_PROFIT = ZEYLANRO_CHART_COLORS.gold;
+const COLOR_EXPENSE = ZEYLANRO_CHART_COLORS.wine;
 
-const CATEGORY_COLORS = [
-  '#0f3d36',
-  '#c59b27',
-  '#e11d48',
-  '#7b1e28',
-  '#2563eb',
-  '#0d9488',
-  '#9333ea',
-  '#64748b',
-];
+const CATEGORY_COLORS = ZEYLANRO_SERIES_PALETTE;
 
 function formatUsd(val: number): string {
   return `$${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -51,20 +62,26 @@ function formatUsd(val: number): string {
 
 interface AnalyticsChartsPanelProps {
   compact?: boolean;
+  overlapBanner?: boolean;
 }
 
-export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelProps) {
-  const [mounted, setMounted] = useState(false);
+const emptySubscribe = () => () => {};
+
+export function AnalyticsChartsPanel({
+  compact = false,
+  overlapBanner = false,
+}: AnalyticsChartsPanelProps) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [monthsWindow, setMonthsWindow] = useState<6 | 12>(6);
   const [overview, setOverview] = useState<AnalyticsOverviewDto | null>(null);
   const [monthly, setMonthly] = useState<MonthlyPerformanceDto | null>(null);
   const [utilization, setUtilization] = useState<AnalyticsUtilizationDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
@@ -87,12 +104,40 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
 
   useEffect(() => {
     if (!mounted) return;
-    void loadAnalytics();
-  }, [mounted, loadAnalytics]);
+    let cancelled = false;
+    void Promise.all([
+      fetchAnalyticsOverview(),
+      fetchMonthlyPerformance(monthsWindow),
+      fetchAnalyticsUtilization(),
+    ])
+      .then(([ov, mo, ut]) => {
+        if (cancelled) return;
+        setOverview(ov);
+        setMonthly(mo);
+        setUtilization(ut);
+        setError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : 'Failed to load financial analytics.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, monthsWindow]);
 
   if (!mounted || (loading && !overview)) {
     return (
-      <div className="flex items-center justify-center gap-2 border border-border bg-card py-16 text-xs text-muted-foreground">
+      <div
+        className={cn(
+          'dashboard-panel flex items-center justify-center gap-2 py-16 text-xs text-muted-foreground',
+          overlapBanner && 'relative z-10 mx-3 -mt-11 sm:mx-5 sm:-mt-14'
+        )}
+      >
         <Loader2 className="size-4 animate-spin text-brand" />
         Calculating live financial metrics &amp; charts...
       </div>
@@ -101,7 +146,7 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
 
   if (error) {
     return (
-      <div className="border border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+      <div className="dashboard-panel border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
         {error}
       </div>
     );
@@ -111,92 +156,80 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
 
   return (
     <div className="space-y-6">
-      {/* Live Financial & Operational KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Valid Revenue ({overview.baseCurrency})
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-[#0f3d36] dark:text-emerald-300">
-            {formatUsd(overview.totalRevenue)}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {overview.revenueByCurrency.length > 0
+      {/* Live Financial & Operational KPI Strip (Horizontally swipeable on mobile & iPad) */}
+      <SwipeableStatStrip
+        columns={4}
+        className={cn(
+          overlapBanner && 'relative z-10 -mt-11 sm:-mt-14 xl:px-5'
+        )}
+      >
+        <DashboardStatCard
+          label={`Valid Revenue (${overview.baseCurrency})`}
+          value={formatUsd(overview.totalRevenue)}
+          detail={
+            overview.revenueByCurrency.length > 0
               ? overview.revenueByCurrency
                   .map((c) => `${c.currency} ${c.amount.toLocaleString()}`)
                   .join(' · ')
-              : 'Excludes cancelled bookings'}
-          </p>
-        </div>
+              : 'Excludes cancelled bookings'
+          }
+          icon={Wallet}
+          tone="emerald"
+        />
 
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Operational Expenses ({overview.baseCurrency})
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-[#e11d48] dark:text-rose-400">
-            {formatUsd(overview.totalExpenses)}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {overview.expensesByCurrency.length > 0
+        <DashboardStatCard
+          label={`Expenses (${overview.baseCurrency})`}
+          value={formatUsd(overview.totalExpenses)}
+          detail={
+            overview.expensesByCurrency.length > 0
               ? overview.expensesByCurrency
                   .map((c) => `${c.currency} ${c.amount.toLocaleString()}`)
                   .join(' · ')
-              : 'No expenses logged yet'}
-          </p>
-        </div>
+              : 'No expenses logged yet'
+          }
+          icon={Receipt}
+          tone="rose"
+        />
 
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Net Profit &amp; Margin
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-[#c59b27] dark:text-[#f5c542]">
-            {formatUsd(overview.netProfit)}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Margin: {overview.profitMarginPct}% ·{' '}
-            {overview.exchangeRates.source === 'LIVE_API' ? 'Live Rate' : 'Fallback Rate'}: 1 USD ={' '}
-            {overview.exchangeRates.lkrPerUsd} LKR
-          </p>
-        </div>
+        <DashboardStatCard
+          label="Net Profit & Margin"
+          value={formatUsd(overview.netProfit)}
+          detail={`Margin: ${overview.profitMarginPct}% · 1 USD = ${overview.exchangeRates.lkrPerUsd} LKR`}
+          icon={TrendingUp}
+          tone="gold"
+        />
 
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Fleet Utilization ({overview.utilizationWindowDays}d)
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-foreground">
-            {overview.fleetUtilizationPct}%
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {overview.activeAndUpcomingTrips} active trips · {overview.pendingInquiries} open inquiries
-          </p>
-        </div>
-      </div>
+        <DashboardStatCard
+          label={`Fleet Utilization (${overview.utilizationWindowDays}d)`}
+          value={`${overview.fleetUtilizationPct}%`}
+          detail={`${overview.activeAndUpcomingTrips} active trips · ${overview.pendingInquiries} open inquiries`}
+          icon={Gauge}
+          tone="brand"
+        />
+      </SwipeableStatStrip>
 
       {/* Main Chart Grid: Monthly Performance + Expense Category Breakdown */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Monthly Revenue vs Expenses & Net Profit */}
-        <div className="border border-border bg-card p-5 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="dashboard-panel p-5 xl:col-span-8">
+          <div className="flex flex-col items-center justify-between gap-3 border-b border-border pb-3 text-center sm:flex-row sm:text-left">
             <div>
-              <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-foreground">
-                <TrendingUp className="size-4 text-brand dark:text-[#f5c542]" />
+              <h2 className="font-serif text-lg font-bold text-foreground">
                 Monthly Revenue vs. Expenses ({overview.baseCurrency})
               </h2>
               <p className="text-[11px] text-muted-foreground">
                 Gap-free calendar spine normalized to {overview.baseCurrency} via separate SQL CTEs.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pt-1">
               {([6, 12] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMonthsWindow(m)}
                   className={cn(
-                    'cursor-pointer border px-2.5 py-1 text-[11px] font-semibold uppercase',
-                    monthsWindow === m
-                      ? 'border-brand bg-brand text-white'
-                      : 'border-border bg-background text-foreground'
+                    monthsWindow === m ? 'btn-dash-primary' : 'btn-dash-secondary',
+                    '!px-3 !py-1.5 !text-[11px]'
                   )}
                 >
                   {m}M
@@ -205,7 +238,7 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
               <button
                 type="button"
                 onClick={() => void loadAnalytics()}
-                className="cursor-pointer border border-border bg-background p-1.5 text-muted-foreground hover:text-brand"
+                className="btn-dash-secondary !p-1.5"
                 aria-label="Refresh charts"
               >
                 <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
@@ -224,19 +257,23 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip
                   formatter={(value) => formatUsd(Number(value ?? 0))}
-                  contentStyle={{
-                    fontSize: '12px',
-                    borderRadius: 0,
-                    borderColor: '#d9cfc7',
-                  }}
+                  contentStyle={DASHBOARD_TOOLTIP_STYLE}
+                  labelStyle={DASHBOARD_TOOLTIP_LABEL_STYLE}
+                  itemStyle={DASHBOARD_TOOLTIP_ITEM_STYLE}
+                  cursor={{ fill: 'rgba(123, 30, 40, 0.06)' }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="revenue" name="Revenue" fill={COLOR_REVENUE} radius={[2, 2, 0, 0]} />
+                <Bar
+                  dataKey="revenue"
+                  name="Revenue"
+                  fill={COLOR_REVENUE}
+                  shape={<SegmentedVerticalBar />}
+                />
                 <Bar
                   dataKey="expenses"
                   name="Expenses"
                   fill={COLOR_EXPENSE}
-                  radius={[2, 2, 0, 0]}
+                  shape={<SegmentedVerticalBar />}
                 />
                 <Line
                   type="monotone"
@@ -244,7 +281,7 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                   name="Net Profit"
                   stroke={COLOR_PROFIT}
                   strokeWidth={2.5}
-                  dot={{ r: 4, fill: COLOR_PROFIT }}
+                  dot={{ r: 4, fill: COLOR_PROFIT, stroke: '#1c0d10', strokeWidth: 1.5 }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -252,8 +289,8 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
         </div>
 
         {/* Expense Breakdown by Category */}
-        <div className="border border-border bg-card p-5 lg:col-span-4">
-          <div className="border-b border-border pb-3">
+        <div className="dashboard-panel p-5 xl:col-span-4">
+          <div className="border-b border-border pb-3 text-center sm:text-left">
             <h2 className="font-serif text-lg font-bold text-foreground">
               Expenses by Category
             </h2>
@@ -287,7 +324,12 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                       />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value) => formatUsd(Number(value ?? 0))} />
+                  <Tooltip
+                    formatter={(value) => formatUsd(Number(value ?? 0))}
+                    contentStyle={DASHBOARD_TOOLTIP_STYLE}
+                    labelStyle={DASHBOARD_TOOLTIP_LABEL_STYLE}
+                    itemStyle={DASHBOARD_TOOLTIP_ITEM_STYLE}
+                  />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -298,10 +340,10 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
 
       {/* Full Analytics Section (hidden in compact Overview mode) */}
       {!compact && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Fleet Vehicle Utilization Bar Chart */}
-          <div className="border border-border bg-card p-5 lg:col-span-6">
-            <div className="border-b border-border pb-3">
+          <div className="dashboard-panel p-5 xl:col-span-6">
+            <div className="border-b border-border pb-3 text-center sm:text-left">
               <h2 className="font-serif text-lg font-bold text-foreground">
                 Fleet Vehicle Utilization ({utilization.periodDays} Days)
               </h2>
@@ -332,12 +374,18 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                       width={120}
                       tick={{ fontSize: 11 }}
                     />
-                    <Tooltip formatter={(value) => `${Number(value ?? 0)}%`} />
+                    <Tooltip
+                      formatter={(value) => `${Number(value ?? 0)}%`}
+                      contentStyle={DASHBOARD_TOOLTIP_STYLE}
+                      labelStyle={DASHBOARD_TOOLTIP_LABEL_STYLE}
+                      itemStyle={DASHBOARD_TOOLTIP_ITEM_STYLE}
+                      cursor={{ fill: 'rgba(123, 30, 40, 0.06)' }}
+                    />
                     <Bar
                       dataKey="utilizationPct"
                       name="Utilization %"
                       fill={COLOR_REVENUE}
-                      radius={[0, 2, 2, 0]}
+                      shape={<SegmentedHorizontalBar />}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -346,8 +394,8 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
           </div>
 
           {/* Per-Booking Net Profit Table */}
-          <div className="border border-border bg-card p-5 lg:col-span-6">
-            <div className="border-b border-border pb-3">
+          <div className="dashboard-panel p-5 xl:col-span-6">
+            <div className="border-b border-border pb-3 text-center sm:text-left">
               <h2 className="font-serif text-lg font-bold text-foreground">
                 Per-Booking Net Profit ({overview.baseCurrency})
               </h2>
@@ -361,8 +409,8 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                 No confirmed or completed bookings yet.
               </div>
             ) : (
-              <div className="mt-4 max-h-80 overflow-y-auto">
-                <table className="w-full text-left text-xs">
+              <div className="mt-4 max-h-80 overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[420px] text-left text-xs">
                   <thead className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="py-2 pr-2">Booking</th>
@@ -378,7 +426,7 @@ export function AnalyticsChartsPanel({ compact = false }: AnalyticsChartsPanelPr
                           <span className="font-mono font-bold text-brand dark:text-[#f5c542]">
                             {b.bookingReference}
                           </span>
-                          <p className="truncate text-[11px] text-muted-foreground max-w-[180px]">
+                          <p className="max-w-[180px] truncate text-[11px] text-muted-foreground">
                             {b.tourTitle}
                           </p>
                         </td>

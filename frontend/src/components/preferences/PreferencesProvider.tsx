@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import {
@@ -20,6 +20,48 @@ import {
 const CURRENCY_STORAGE_KEY = 'zeylanro-currency';
 const LANGUAGE_STORAGE_KEY = 'zeylanro-language';
 
+const listeners = new Set<() => void>();
+
+function subscribePreferences(onStoreChange: () => void): () => void {
+  listeners.add(onStoreChange);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === CURRENCY_STORAGE_KEY || e.key === LANGUAGE_STORAGE_KEY) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    listeners.delete(onStoreChange);
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
+function notifyPreferences() {
+  listeners.forEach((listener) => listener());
+}
+
+function getCurrencySnapshot(): CurrencyCode {
+  try {
+    const saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
+    if (saved && isValidCurrency(saved)) return saved;
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+  return 'USD';
+}
+
+function getLanguageSnapshot(): LanguageCode {
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved && isValidLanguage(saved)) return saved;
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+  return 'en';
+}
+
+const emptySubscribe = () => () => {};
+
 interface PreferencesContextValue {
   currency: CurrencyCode;
   language: LanguageCode;
@@ -32,45 +74,43 @@ interface PreferencesContextValue {
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
-  const [language, setLanguageState] = useState<LanguageCode>('en');
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const currency = useSyncExternalStore(
+    subscribePreferences,
+    getCurrencySnapshot,
+    () => 'USD' as CurrencyCode
+  );
+  const language = useSyncExternalStore(
+    subscribePreferences,
+    getLanguageSnapshot,
+    () => 'en' as LanguageCode
+  );
 
   useEffect(() => {
-    try {
-      const savedCurrency = window.localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (savedCurrency && isValidCurrency(savedCurrency)) {
-        setCurrencyState(savedCurrency);
-      }
-
-      const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (savedLanguage && isValidLanguage(savedLanguage)) {
-        setLanguageState(savedLanguage);
-        document.documentElement.lang = savedLanguage;
-      }
-    } catch {
-      // Ignore storage access errors in restricted browsing modes
-    }
-    setMounted(true);
-  }, []);
+    document.documentElement.lang = language;
+  }, [language]);
 
   const setCurrency = useCallback((code: CurrencyCode) => {
-    setCurrencyState(code);
     try {
       window.localStorage.setItem(CURRENCY_STORAGE_KEY, code);
     } catch {
       // Ignore storage errors
     }
+    notifyPreferences();
   }, []);
 
   const setLanguage = useCallback((code: LanguageCode) => {
-    setLanguageState(code);
     document.documentElement.lang = code;
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
     } catch {
       // Ignore storage errors
     }
+    notifyPreferences();
   }, []);
 
   const formatFromUsd = useCallback(

@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { InquiryDto, InquiryReplyDto, RequestStatus } from '@zeylanro/shared';
 import {
+  ArrowRight,
   Globe,
   Loader2,
   Mail,
-  MessageSquare,
   Phone,
   RefreshCw,
-  Send,
-  Tag,
 } from 'lucide-react';
 import {
   fetchAdminInquiries,
@@ -18,6 +16,7 @@ import {
   sendAdminInquiryReply,
   updateAdminInquiryStatus,
 } from '@/lib/inquiries-api';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import { cn } from '@/lib/utils';
 
 const CONTACT_STATUSES: readonly RequestStatus[] = ['PENDING', 'REVIEWING', 'CLOSED'];
@@ -64,25 +63,64 @@ export function AdminContactMessagesManager() {
     }
   }, [statusFilter]);
 
-  useEffect(() => {
-    void loadMessages();
-  }, [loadMessages]);
-
-  const selected = messages.find((m) => m.id === selectedId) ?? null;
-
-  useEffect(() => {
-    if (!selected) return;
-    setEditStatus(selected.status);
-    setEditNotes(selected.staffNotes ?? '');
-    setReplySubject(`Re: Your Inquiry to ZEYLANRO (${selected.referenceCode})`);
+  const selectMessage = useCallback((msg: InquiryDto | null) => {
+    setSelectedId(msg?.id ?? null);
+    if (!msg) {
+      setReplies([]);
+      return;
+    }
+    setEditStatus(msg.status);
+    setEditNotes(msg.staffNotes ?? '');
+    setReplySubject(`Re: Your Inquiry to ZEYLANRO (${msg.referenceCode})`);
     setReplyBody('');
     setMarkAsClosed(false);
     setReplyError(null);
     setReplySuccess(null);
+  }, []);
 
+  useEffect(() => {
     let cancelled = false;
-    setLoadingReplies(true);
-    void fetchInquiryReplies(selected.id)
+    void fetchAdminInquiries({
+      type: 'GENERAL_CONTACT',
+      status: statusFilter,
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setMessages(data);
+        setError(null);
+        setSelectedId((prev) => {
+          const next = (prev && data.find((m) => m.id === prev)) || data[0] || null;
+          if (next && next.id !== prev) {
+            setEditStatus(next.status);
+            setEditNotes(next.staffNotes ?? '');
+            setReplySubject(`Re: Your Inquiry to ZEYLANRO (${next.referenceCode})`);
+            setReplyBody('');
+            setMarkAsClosed(false);
+            setReplyError(null);
+            setReplySuccess(null);
+          }
+          return next?.id ?? null;
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load contact messages.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [statusFilter]);
+
+  const selected = messages.find((m) => m.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let cancelled = false;
+    void fetchInquiryReplies(selectedId)
       .then((list) => {
         if (!cancelled) setReplies(list);
       })
@@ -96,7 +134,7 @@ export function AdminContactMessagesManager() {
     return () => {
       cancelled = true;
     };
-  }, [selected?.id]);
+  }, [selectedId]);
 
   const handleSaveStatus = async () => {
     if (!selected) return;
@@ -152,44 +190,35 @@ export function AdminContactMessagesManager() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Bar */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-bold text-foreground">Contact Messages</h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Private inbox for questions submitted through the Contact Us page. Reply directly to
-            customers&apos; email addresses.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {(['ALL', ...CONTACT_STATUSES] as const).map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={cn(
-                'cursor-pointer border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-                statusFilter === st
-                  ? 'border-brand bg-brand text-white'
-                  : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-              )}
-            >
-              {st}
-              {st === 'PENDING' && pendingCount > 0 && statusFilter === 'ALL'
-                ? ` (${pendingCount})`
-                : ''}
-            </button>
-          ))}
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-foreground">Contact Messages</h1>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Private inbox for questions submitted through the Contact Us page. Reply directly to
+              customers&apos; email addresses.
+            </p>
+          </div>
 
           <button
             type="button"
             onClick={() => void loadMessages()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+            className="btn-dash-secondary w-fit"
           >
             <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            Refresh
+            <span>Refresh</span>
           </button>
         </div>
+
+        <SwipeableTabStrip
+          tabs={(['ALL', ...CONTACT_STATUSES] as const).map((st) => ({
+            id: st,
+            label: st,
+            count: st === 'PENDING' && pendingCount > 0 && statusFilter === 'ALL' ? pendingCount : undefined,
+          }))}
+          activeId={statusFilter}
+          onChange={setStatusFilter}
+        />
       </div>
 
       {error && (
@@ -201,7 +230,7 @@ export function AdminContactMessagesManager() {
       {/* Split Master-Detail Inbox */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 4 Cols: Message List */}
-        <div className="border border-border bg-card lg:col-span-4">
+        <div className="dashboard-panel lg:col-span-4">
           <div className="border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Messages ({messages.length})
           </div>
@@ -223,7 +252,7 @@ export function AdminContactMessagesManager() {
                   <li key={msg.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(msg.id)}
+                      onClick={() => selectMessage(msg)}
                       className={cn(
                         'w-full cursor-pointer px-4 py-3.5 text-left transition-colors',
                         isSelected ? 'bg-brand/[0.06]' : 'hover:bg-muted/40'
@@ -266,19 +295,18 @@ export function AdminContactMessagesManager() {
         {/* Right 8 Cols: Selected Message + Direct Email Reply Thread */}
         <div className="space-y-6 lg:col-span-8">
           {!selected ? (
-            <div className="border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+            <div className="dashboard-panel p-12 text-center text-sm text-muted-foreground">
               Select a contact message from the inbox to read and reply directly by email.
             </div>
           ) : (
-            <div className="border border-border bg-card p-6">
+            <div className="dashboard-panel p-6">
               {/* Sender Header */}
               <div className="border-b border-border pb-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold text-brand dark:text-[#f5c542]">
                     {selected.referenceCode}
                   </span>
-                  <span className="inline-flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    <Tag className="size-3" />
+                  <span className="inline-flex items-center border border-border bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     {selected.packageTitle || 'General Inquiry'}
                   </span>
                 </div>
@@ -307,8 +335,7 @@ export function AdminContactMessagesManager() {
 
               {/* Customer Message Body */}
               <div className="mt-5 border border-border bg-background/60 p-4 text-xs">
-                <p className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-muted-foreground">
-                  <MessageSquare className="size-3.5 text-brand dark:text-[#f5c542]" />
+                <p className="font-bold uppercase tracking-wider text-muted-foreground">
                   Customer Message
                 </p>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">
@@ -445,14 +472,14 @@ export function AdminContactMessagesManager() {
                     <button
                       type="submit"
                       disabled={sendingReply || replyBody.trim().length < 2}
-                      className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                      className="btn-dash-primary"
                     >
+                      <span>{sendingReply ? 'Sending...' : 'Send Reply Email'}</span>
                       {sendingReply ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        <Send className="size-3.5" />
+                        <ArrowRight className="size-3.5" />
                       )}
-                      {sendingReply ? 'Sending...' : 'Send Reply Email'}
                     </button>
                   </div>
                 </form>
@@ -492,9 +519,10 @@ export function AdminContactMessagesManager() {
                       type="button"
                       disabled={savingStatus}
                       onClick={() => void handleSaveStatus()}
-                      className="cursor-pointer bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                      className="btn-dash-primary"
                     >
-                      {savingStatus ? 'Saving...' : 'Save'}
+                      <span>{savingStatus ? 'Saving...' : 'Save'}</span>
+                      <ArrowRight className="size-3.5" />
                     </button>
                   </div>
                 </div>

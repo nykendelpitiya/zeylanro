@@ -194,6 +194,7 @@ export function DestinationsExplorer({ destinations }: DestinationsExplorerProps
     turnId: number;
   } | null>(null);
   const turnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const turnCounterRef = useRef(0);
 
   const total = destinations.length;
 
@@ -215,10 +216,11 @@ export function DestinationsExplorer({ destinations }: DestinationsExplorerProps
       clearTimeout(turnTimerRef.current);
     }
 
+    turnCounterRef.current += 1;
     setLeavingState({
       index: activeIndex,
       direction,
-      turnId: Date.now(),
+      turnId: turnCounterRef.current,
     });
     setActiveIndex(nextIndex);
 

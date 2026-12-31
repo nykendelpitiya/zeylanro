@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { REVIEW_STATUSES, type AdminReviewDto, type ReviewStatus } from '@zeylanro/shared';
 import {
+  ArrowRight,
   BadgeCheck,
-  CheckCircle2,
   EyeOff,
   Loader2,
   RefreshCw,
   Star,
   Trash2,
 } from 'lucide-react';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   deleteAdminReview,
   fetchAdminReviews,
@@ -39,8 +40,26 @@ export function AdminReviewsManager() {
   }, [statusFilter]);
 
   useEffect(() => {
-    void loadReviews();
-  }, [loadReviews]);
+    let cancelled = false;
+    void fetchAdminReviews(statusFilter)
+      .then((data) => {
+        if (!cancelled) {
+          setReviews(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load reviews.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [statusFilter]);
 
   const handleModerate = async (reviewId: string, nextStatus: ReviewStatus) => {
     setBusyId(reviewId);
@@ -77,46 +96,40 @@ export function AdminReviewsManager() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Filter Bar */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-bold text-foreground">
-            Reviews &amp; Testimonials Moderation
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Admin-only moderation queue. Public submissions always start as Pending until approved here.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {(['ALL', ...REVIEW_STATUSES] as const).map((st) => (
-            <button
-              key={st}
-              type="button"
-              onClick={() => setStatusFilter(st)}
-              className={cn(
-                'cursor-pointer border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-                statusFilter === st
-                  ? 'border-brand bg-brand text-white'
-                  : 'border-border bg-background text-foreground hover:border-brand hover:text-brand'
-              )}
-            >
-              {st}
-              {st === 'PENDING' && pendingCount > 0 && statusFilter === 'ALL'
-                ? ` (${pendingCount})`
-                : ''}
-            </button>
-          ))}
+      {/* Header & Swipeable Filter Tabs */}
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-foreground">
+              Reviews &amp; Testimonials Moderation
+            </h1>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Admin-only moderation queue. Public submissions always start as Pending until approved here.
+            </p>
+          </div>
 
           <button
             type="button"
             onClick={() => void loadReviews()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+            className="btn-dash-secondary w-fit"
           >
             <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            Refresh
+            <span>Refresh</span>
           </button>
         </div>
+
+        <SwipeableTabStrip
+          tabs={(['ALL', ...REVIEW_STATUSES] as const).map((st) => ({
+            id: st,
+            label: st,
+            count:
+              st === 'PENDING' && pendingCount > 0 && statusFilter === 'ALL'
+                ? pendingCount
+                : undefined,
+          }))}
+          activeId={statusFilter}
+          onChange={setStatusFilter}
+        />
       </div>
 
       {error && (
@@ -126,12 +139,12 @@ export function AdminReviewsManager() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 border border-border bg-card py-16 text-xs text-muted-foreground">
+        <div className="dashboard-panel flex items-center justify-center gap-2 py-16 text-xs text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-brand" />
           Loading moderation queue...
         </div>
       ) : reviews.length === 0 ? (
-        <div className="border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+        <div className="dashboard-panel p-12 text-center text-sm text-muted-foreground">
           No reviews in this view yet.
         </div>
       ) : (
@@ -139,7 +152,7 @@ export function AdminReviewsManager() {
           {reviews.map((review) => {
             const isBusy = busyId === review.id;
             return (
-              <div key={review.id} className="border border-border bg-card p-5">
+              <div key={review.id} className="dashboard-panel p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -192,16 +205,16 @@ export function AdminReviewsManager() {
                   </div>
 
                   {/* Moderation Actions */}
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     {review.status !== 'APPROVED' && (
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleModerate(review.id, 'APPROVED')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-emerald-800 disabled:opacity-50"
+                        className="btn-dash-primary"
                       >
-                        <CheckCircle2 className="size-3.5" />
-                        Approve
+                        <span>Approve</span>
+                        <ArrowRight className="size-3.5" />
                       </button>
                     )}
                     {review.status !== 'HIDDEN' && (
@@ -209,20 +222,20 @@ export function AdminReviewsManager() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleModerate(review.id, 'HIDDEN')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand disabled:opacity-50"
+                        className="btn-dash-secondary"
                       >
                         <EyeOff className="size-3.5" />
-                        Hide
+                        <span>Hide</span>
                       </button>
                     )}
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleDelete(review.id)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 border border-rose-500/40 bg-background px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300"
+                      className="btn-dash-danger"
                     >
                       <Trash2 className="size-3.5" />
-                      Delete
+                      <span>Delete</span>
                     </button>
                   </div>
                 </div>
@@ -233,7 +246,8 @@ export function AdminReviewsManager() {
 
                 {review.verifiedTourTitle && (
                   <p className="mt-2.5 text-[11px] text-muted-foreground">
-                    Matched Confirmed Tour: <strong className="text-foreground">{review.verifiedTourTitle}</strong>
+                    Matched Confirmed Tour:{' '}
+                    <strong className="text-foreground">{review.verifiedTourTitle}</strong>
                   </p>
                 )}
                 {!review.isVerifiedTraveler && review.bookingReferenceInput && (

@@ -39,7 +39,7 @@ export function ContactFormCard() {
   const [travelDates, setTravelDates] = useState('');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
-  const formLoadedAtRef = useRef<number>(Date.now());
+  const formLoadedAtRef = useRef<number>(0);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
