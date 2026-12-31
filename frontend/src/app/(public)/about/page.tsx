@@ -71,7 +71,7 @@ export default function AboutPage() {
         <div className="card-surface overflow-hidden">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
           <div className="grid gap-8 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">

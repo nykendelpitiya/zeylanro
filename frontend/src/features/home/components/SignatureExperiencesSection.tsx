@@ -121,7 +121,7 @@ export function SignatureExperiencesSection() {
                 className={cn(
                   'group relative block h-full cursor-pointer overflow-hidden border transition-[flex-grow,border-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   isActive
-                    ? 'flex-[3.6] border-[#f5c542]/70 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]'
+                    ? 'flex-[3.6] border-white/25 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]'
                     : 'flex-[0.85] border-white/15 hover:border-white/40'
                 )}
               >
@@ -148,7 +148,7 @@ export function SignatureExperiencesSection() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    'pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-opacity duration-500',
+                    'pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[#f5c542] transition-opacity duration-500',
                     isActive ? 'opacity-100' : 'opacity-0'
                   )}
                 />
@@ -206,7 +206,7 @@ export function SignatureExperiencesSection() {
                 className={cn(
                   'relative overflow-hidden border transition-[height,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   isActive
-                    ? 'h-[340px] border-[#f5c542]/70 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)] sm:h-[380px]'
+                    ? 'h-[340px] border-white/25 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.85)] sm:h-[380px]'
                     : 'h-[62px] border-white/20 sm:h-[70px]'
                 )}
               >
@@ -235,7 +235,7 @@ export function SignatureExperiencesSection() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    'pointer-events-none absolute inset-x-0 top-0 z-20 h-[3px] bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-opacity duration-500',
+                    'pointer-events-none absolute inset-x-0 top-0 z-20 h-[3px] bg-[#f5c542] transition-opacity duration-500',
                     isActive ? 'opacity-100' : 'opacity-0'
                   )}
                 />

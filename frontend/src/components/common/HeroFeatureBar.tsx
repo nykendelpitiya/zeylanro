@@ -27,7 +27,7 @@ export function HeroFeatureBar({ items, className }: HeroFeatureBarProps) {
         {/* Top Maroon-Gold Signature Accent */}
         <div
           aria-hidden="true"
-          className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+          className="h-[3px] w-full bg-[#f5c542]"
         />
 
         <div

@@ -124,7 +124,7 @@ export function CatalogPagination({
         <div className="h-[2px] w-40 overflow-hidden bg-border">
           <div
             style={{ width: `${progressPct}%` }}
-            className="h-full bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-all duration-500"
+            className="h-full bg-[#f5c542] transition-all duration-500"
           />
         </div>
         <p className="text-[11px] tracking-wide text-muted-foreground">

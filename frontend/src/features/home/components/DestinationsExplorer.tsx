@@ -93,7 +93,9 @@ function DestinationEditorialCard({
   const detailHref = `/destinations/${destination.slug}` as Route;
 
   return (
-    <div className="group relative flex h-full flex-col justify-between border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:border-brand/60 hover:shadow-[0_18px_38px_-14px_rgba(123,30,40,0.24)] sm:p-8 dark:hover:border-[#f29ea7]">
+    <div className="card-surface flex h-full flex-col overflow-hidden">
+      <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
+      <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
       <div>
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-serif text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-brand sm:text-3xl dark:group-hover:text-[#f29ea7]">
@@ -171,12 +173,7 @@ function DestinationEditorialCard({
           />
         </div>
       </div>
-
-      {/* Unified Maroon-Gold Bottom Accent Line on Hover */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-      />
+      </div>
     </div>
   );
 }

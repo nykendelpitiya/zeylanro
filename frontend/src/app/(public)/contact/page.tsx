@@ -21,10 +21,10 @@ export default function ContactPage() {
 
       <section className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         {/* Split Two-Panel Architectural Contact Card */}
-        <div className="overflow-hidden border border-border/80 bg-card shadow-xl">
+        <div className="card-surface overflow-hidden">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-12">

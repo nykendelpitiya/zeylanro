@@ -51,11 +51,6 @@ export function TravelJournalSection() {
                 fallbackClassName={leadArticle.fallbackGradient}
                 className="transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              {/* Subtle Maroon-Gold Bottom Hairline Reveal on Hover */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              />
             </Link>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -98,10 +93,6 @@ export function TravelJournalSection() {
                     sizes="(max-width: 1024px) 32vw, 180px"
                     fallbackClassName={article.fallbackGradient}
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
                 </Link>
 

@@ -28,11 +28,11 @@ export function PackageCard({ pkg }: PackageCardProps) {
   const stopCount = uniqueStops.length > 0 ? uniqueStops.length : pkg.stops.length;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-t-[9999px] rounded-b-xl border border-brand/25 bg-brand text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#f5c542]/80 hover:shadow-[0_20px_42px_-16px_rgba(123,30,40,0.45)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-t-[9999px] rounded-b-xl border border-brand/25 bg-brand text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       {/* Full-Arch Top Photo Stage */}
       <Link
         href={href}
-        className="relative block h-56 w-full overflow-hidden rounded-t-[9999px] bg-[#1a0709] sm:h-60"
+        className="relative block h-56 w-full overflow-hidden rounded-t-[9999px] border-x-[3px] border-t-[3px] border-[#f5c542] bg-[#1a0709] sm:h-60"
       >
         <CatalogImage
           src={resolvedSrc}
@@ -106,12 +106,6 @@ export function PackageCard({ pkg }: PackageCardProps) {
           </EditorialLinkButton>
         </div>
       </div>
-
-      {/* Consistent Maroon-Gold Bottom Accent Line on Hover */}
-      <div
-        aria-hidden="true"
-        className="h-0.5 w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
     </article>
   );
 }

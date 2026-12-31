@@ -170,7 +170,7 @@ export function QuoteRequestFormClient({ prefill }: QuoteRequestFormClientProps)
         <div className="card-surface overflow-hidden text-center">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
           <div className="p-8 sm:p-12">
             <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -258,7 +258,7 @@ export function QuoteRequestFormClient({ prefill }: QuoteRequestFormClientProps)
         <div className="card-surface overflow-hidden lg:col-span-7">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
           <form onSubmit={handleSubmit} className="space-y-8 p-6 sm:p-8 lg:p-10">
             <div className="text-center sm:text-left">
@@ -492,7 +492,7 @@ export function QuoteRequestFormClient({ prefill }: QuoteRequestFormClientProps)
         <aside className="card-surface overflow-hidden lg:sticky lg:top-24 lg:col-span-5">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
           <div className="p-6 sm:p-8">
             <div className="text-center sm:text-left">

@@ -10,10 +10,8 @@ import type {
   VehicleDto,
   VehicleMatchItemDto,
   VehicleMatchResultDto,
-  VehicleMatchTier,
 } from '@zeylanro/shared';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -34,7 +32,6 @@ import {
   ShieldCheck,
   Trash2,
   Users,
-  XCircle,
 } from 'lucide-react';
 import { getVehicleImageAsset } from '@/data';
 import { CatalogImage } from '@/features/catalog/components/CatalogImage';
@@ -59,28 +56,6 @@ interface SmartTripPlannerClientProps {
 
 type PlannerStep = 1 | 2 | 3 | 4;
 type TripMode = 'custom' | 'package';
-
-const TIER_STYLES: Record<VehicleMatchTier, { label: string; badgeClass: string }> = {
-  BEST_FIT: {
-    label: 'Best Fit',
-    badgeClass:
-      'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300',
-  },
-  TIGHT_FIT: {
-    label: 'Tight Fit',
-    badgeClass:
-      'border-amber-600/30 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300',
-  },
-  NOT_SUITABLE: {
-    label: 'Not Suitable',
-    badgeClass:
-      'border-rose-600/25 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-300',
-  },
-  UNAVAILABLE: {
-    label: 'Unavailable',
-    badgeClass: 'border-border bg-muted text-muted-foreground',
-  },
-};
 
 function formatMinutes(minutes: number): string {
   const hrs = Math.floor(minutes / 60);
@@ -153,8 +128,7 @@ function RecommendedVehicleShowcase({
   isSelected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { vehicle, tier, isPreferred, headline, reasons } = match;
-  const style = TIER_STYLES[tier];
+  const { vehicle, isPreferred, headline, reasons } = match;
   const localImg = getVehicleImageAsset(vehicle.registrationNumber, vehicle.category);
   const uploadedImg = vehicle.images[0]?.startsWith('/images/uploads/')
     ? vehicle.images[0]
@@ -162,7 +136,8 @@ function RecommendedVehicleShowcase({
   const primaryImage = uploadedImg ?? localImg.src;
 
   return (
-    <article className="card-architectural group overflow-visible">
+    <article className="card-surface overflow-visible">
+      <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
       {/* 3D Pop-Out Wrapped Ribbon Matching Site-Wide Ribbons */}
       <div className="pointer-events-none absolute top-4 -left-2 z-20">
         <div className="relative flex items-center border-y border-[#f5c542]/75 bg-gradient-to-r from-[#5e151d] via-brand to-[#8e2330] py-1.5 pr-6 pl-4 text-white shadow-[0_8px_18px_rgba(0,0,0,0.32)] [clip-path:polygon(0_0,100%_0,calc(100%-10px)_50%,100%_100%,0_100%)]">
@@ -212,20 +187,6 @@ function RecommendedVehicleShowcase({
                   {vehicle.make} {vehicle.model} &middot; {vehicle.category}
                 </p>
               </div>
-
-              <span
-                className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 border px-3 py-1 text-[11px] font-bold uppercase tracking-wider',
-                  style.badgeClass
-                )}
-              >
-                {tier === 'BEST_FIT' && <CheckCircle2 className="size-3.5" />}
-                {tier === 'TIGHT_FIT' && <AlertTriangle className="size-3.5" />}
-                {(tier === 'NOT_SUITABLE' || tier === 'UNAVAILABLE') && (
-                  <XCircle className="size-3.5" />
-                )}
-                {style.label}
-              </span>
             </div>
 
             <p className="mt-4 text-sm font-semibold text-foreground">{headline}</p>
@@ -315,11 +276,6 @@ function RecommendedVehicleShowcase({
           </div>
         </div>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
-      />
     </article>
   );
 }
@@ -733,7 +689,7 @@ export function SmartTripPlannerClient({
               {active && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[#f5c542]"
                 />
               )}
             </button>
@@ -824,12 +780,10 @@ export function SmartTripPlannerClient({
                         active && '!border-brand ring-1 ring-brand/30'
                       )}
                     >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#f5c542] to-brand"
-                        />
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[3px] bg-[#f5c542]"
+                      />
                       <div>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand dark:text-[#f5c542]">
@@ -892,7 +846,7 @@ export function SmartTripPlannerClient({
               <div className="card-surface overflow-hidden lg:col-span-7">
                 <div
                   aria-hidden="true"
-                  className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="h-[3px] w-full bg-[#f5c542]"
                 />
                 <div className="p-6">
                 <div className="flex flex-col gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
@@ -953,7 +907,7 @@ export function SmartTripPlannerClient({
               <div className="card-surface overflow-hidden lg:col-span-5">
                 <div
                   aria-hidden="true"
-                  className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="h-[3px] w-full bg-[#f5c542]"
                 />
                 <div className="p-6">
                   <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
@@ -1163,7 +1117,7 @@ export function SmartTripPlannerClient({
             <div className="card-surface overflow-hidden lg:col-span-5">
               <div
                 aria-hidden="true"
-                className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                className="h-[3px] w-full bg-[#f5c542]"
               />
               <div className="p-6 sm:p-7">
                 <div className="text-center sm:text-left">
@@ -1234,7 +1188,7 @@ export function SmartTripPlannerClient({
             <div className="card-surface overflow-hidden lg:col-span-7">
               <div
                 aria-hidden="true"
-                className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                className="h-[3px] w-full bg-[#f5c542]"
               />
               <div className="p-6 sm:p-7">
                 <div className="text-center sm:text-left">
@@ -1420,7 +1374,7 @@ export function SmartTripPlannerClient({
               <div>
                 <div
                   aria-hidden="true"
-                  className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="h-[3px] w-full bg-[#f5c542]"
                 />
                 <div className="p-6 sm:p-8 lg:p-10">
                   <div className="text-center sm:text-left">
@@ -1560,7 +1514,7 @@ export function SmartTripPlannerClient({
               <div>
                 <div
                   aria-hidden="true"
-                  className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="h-[3px] w-full bg-[#f5c542]"
                 />
                 <div className="p-6 sm:p-8 lg:p-10">
                   <div className="text-center sm:text-left">

@@ -544,31 +544,35 @@ export function SeasonGuideSection() {
             </div>
           </div>
 
-          {/* Right 4 Cols: Clean White Hoverable Month Card with Pop-Out Right Ribbon */}
-          <div className="card-architectural group overflow-visible lg:col-span-4">
-            {/* 3D Pop-Out Wrapped Ribbon Matching Site-Wide Vehicle & Destination Ribbons */}
-            <div className="pointer-events-none absolute top-5 -right-2 z-20 flex flex-col items-end">
-              <div className="relative flex items-center gap-1.5 border-y border-[#f5c542]/75 bg-gradient-to-l from-[#5e151d] via-brand to-[#8e2330] py-1.5 pr-4 pl-6 text-white shadow-[0_8px_18px_rgba(0,0,0,0.32)] [clip-path:polygon(10px_50%,0_0,100%_0,100%_100%,0_100%)]">
-                <span className="font-brand text-[11px] font-bold uppercase tracking-[0.18em] text-white drop-shadow-xs">
-                  {active.tag} &middot; {active.avgTempC}°C
-                </span>
-              </div>
-              {/* Realistic Folded Under-Corner Shadow Tucked Behind Right Card Edge */}
-              <span
-                aria-hidden="true"
-                className="block h-0 w-0 border-t-[7px] border-r-[8px] border-t-[#380a0f] border-r-transparent"
-              />
-            </div>
-
+          {/* Right 4 Cols: Clean White Month Card */}
+          <div className="card-surface overflow-visible lg:col-span-4">
             <div
               aria-hidden="true"
-              className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+              className="h-[3px] w-full bg-[#f5c542]"
             />
 
             <div className="p-6 sm:p-7">
-              <h3 className="pr-24 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {active.name}
-              </h3>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  {active.name}
+                </h3>
+                <span className="shrink-0 font-serif text-xl font-bold text-brand dark:text-[#f5c542] sm:text-2xl">
+                  {active.avgTempC}°C
+                </span>
+              </div>
+
+              {/* 3D Pop-Out Left-Wrapped Ribbon Matching Site-Wide Ribbons */}
+              <div className="mt-3 -ml-8 inline-flex flex-col items-start sm:-ml-9">
+                <div className="relative flex items-center border-y border-[#f5c542]/75 bg-gradient-to-r from-[#5e151d] via-brand to-[#8e2330] py-1.5 pr-6 pl-8 text-white shadow-[0_8px_18px_rgba(0,0,0,0.22)] [clip-path:polygon(0_0,100%_0,calc(100%-10px)_50%,100%_100%,0_100%)] sm:pl-9">
+                  <span className="font-brand text-[10px] font-bold uppercase tracking-[0.18em] text-white drop-shadow-xs sm:text-[11px]">
+                    {active.tag}
+                  </span>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="block h-0 w-0 border-t-[7px] border-l-[8px] border-t-[#380a0f] border-l-transparent"
+                />
+              </div>
 
               <div className="mt-5 border-t border-border/80 pt-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
@@ -636,12 +640,6 @@ export function SeasonGuideSection() {
                 </div>
               </div>
             </div>
-
-            {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-            />
           </div>
         </div>
       </div>
