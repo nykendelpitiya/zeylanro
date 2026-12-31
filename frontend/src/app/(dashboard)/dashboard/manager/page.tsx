@@ -15,7 +15,7 @@ export default async function ManagerDashboardPage() {
       user={user}
       eyebrow="Operations & Dispatch"
       heading="Manager Dashboard"
-      description="Coordinate quotations, conflict-free fleet assignments, and financial reports"
+      description="Live fleet readiness, trip dispatches, and operational profitability."
       cards={[
         {
           label: 'Quotation Pipeline',

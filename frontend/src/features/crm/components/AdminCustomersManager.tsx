@@ -8,22 +8,25 @@ import {
   type TravelerType,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   CalendarCheck2,
   ChevronLeft,
   ChevronRight,
   FileText,
   Globe,
+  Inbox,
   Loader2,
   Mail,
   MessageSquare,
   Phone,
-  Plus,
   RefreshCw,
-  Save,
   Search,
-  UserCheck,
-  X,
+  Wallet,
 } from 'lucide-react';
+import {
+  DashboardStatCard,
+  SwipeableStatStrip,
+} from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   createAdminCustomer,
   fetchAdminCustomers,
@@ -89,34 +92,63 @@ export function AdminCustomersManager() {
   }, [activeSearch, offset]);
 
   useEffect(() => {
-    void loadDirectory();
-  }, [loadDirectory]);
-
-  const loadProfile360 = useCallback(async (id: string) => {
-    setLoadingProfile(true);
-    setSaveSuccess(false);
-    try {
-      const data = await fetchCustomer360(id);
-      setProfile(data);
-      setEditName(data.fullName);
-      setEditWhatsapp(data.whatsappNumber ?? '');
-      setEditCountry(data.country ?? '');
-      setEditTravelerType(data.travelerType);
-      setEditNotes(data.internalNotes ?? '');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load customer 360° profile.');
-    } finally {
-      setLoadingProfile(false);
-    }
-  }, []);
+    let cancelled = false;
+    void fetchAdminCustomers({
+      search: activeSearch,
+      limit: PAGE_SIZE,
+      offset,
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setCustomers(data.items);
+        setTotal(data.total);
+        setSelectedId((prev) => {
+          if (prev && data.items.some((c) => c.id === prev)) return prev;
+          return data.items[0]?.id ?? null;
+        });
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load customer directory.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingList(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSearch, offset]);
 
   useEffect(() => {
     if (!selectedId) {
-      setProfile(null);
       return;
     }
-    void loadProfile360(selectedId);
-  }, [selectedId, loadProfile360]);
+    let cancelled = false;
+    void fetchCustomer360(selectedId)
+      .then((data) => {
+        if (cancelled) return;
+        setProfile(data);
+        setEditName(data.fullName);
+        setEditWhatsapp(data.whatsappNumber ?? '');
+        setEditCountry(data.country ?? '');
+        setEditTravelerType(data.travelerType);
+        setEditNotes(data.internalNotes ?? '');
+        setSaveSuccess(false);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load customer 360° profile.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingProfile(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,7 +217,7 @@ export function AdminCustomersManager() {
   return (
     <div className="space-y-6">
       {/* Header & Search Bar */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="dashboard-panel flex flex-col items-center gap-4 p-5 text-center sm:items-start sm:text-left lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="font-serif text-2xl font-bold text-foreground">Customer CRM</h1>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -193,8 +225,8 @@ export function AdminCustomersManager() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <form onSubmit={handleSearchSubmit} className="flex items-center">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -202,13 +234,10 @@ export function AdminCustomersManager() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search name, email, WhatsApp..."
-                className="w-56 border border-border bg-background py-2 pl-8 pr-3 text-xs text-foreground focus:border-brand focus:outline-none sm:w-64"
+                className="w-52 border border-border bg-background py-2 pl-8 pr-3 text-xs text-foreground focus:border-brand focus:outline-none sm:w-64"
               />
             </div>
-            <button
-              type="submit"
-              className="cursor-pointer border border-l-0 border-border bg-background px-3 py-2 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
-            >
+            <button type="submit" className="btn-dash-secondary">
               Search
             </button>
           </form>
@@ -216,19 +245,19 @@ export function AdminCustomersManager() {
           <button
             type="button"
             onClick={() => void loadDirectory()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+            className="btn-dash-secondary"
           >
             <RefreshCw className={cn('size-3.5', loadingList && 'animate-spin')} />
-            Refresh
+            <span>Refresh</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white"
+            className="btn-dash-primary"
           >
-            {showAddForm ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
-            {showAddForm ? 'Close' : 'Add Customer'}
+            <span>{showAddForm ? 'Close' : 'Add Customer'}</span>
+            <ArrowRight className="size-3.5" />
           </button>
         </div>
       </div>
@@ -241,7 +270,7 @@ export function AdminCustomersManager() {
 
       {/* Add / Upsert Customer Form */}
       {showAddForm && (
-        <form onSubmit={handleCreateCustomer} className="border border-brand/40 bg-card p-5">
+        <form onSubmit={handleCreateCustomer} className="dashboard-panel border-brand/35 p-5">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-serif text-lg font-bold text-foreground">
               Add Customer Profile (Auto-Deduplicated by Email)
@@ -325,20 +354,21 @@ export function AdminCustomersManager() {
               />
             </div>
           </div>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-5 flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="cursor-pointer border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground"
+              className="btn-dash-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creating}
-              className="cursor-pointer bg-brand px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+              className="btn-dash-primary"
             >
-              {creating ? 'Saving...' : 'Save Customer'}
+              <span>{creating ? 'Saving...' : 'Save Customer'}</span>
+              <ArrowRight className="size-3.5" />
             </button>
           </div>
         </form>
@@ -347,7 +377,7 @@ export function AdminCustomersManager() {
       {/* Split Master-Detail CRM Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 4 Cols: Paginated Customer Directory */}
-        <div className="border border-border bg-card lg:col-span-4">
+        <div className="dashboard-panel lg:col-span-4">
           <div className="flex items-center justify-between border-b border-border px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             <span>Travelers ({total})</span>
             {activeSearch && (
@@ -445,23 +475,22 @@ export function AdminCustomersManager() {
         {/* Right 8 Cols: Single-Query Customer 360° Profile */}
         <div className="space-y-6 lg:col-span-8">
           {loadingProfile ? (
-            <div className="flex items-center justify-center gap-2 border border-border bg-card py-16 text-xs text-muted-foreground">
+            <div className="dashboard-panel flex items-center justify-center gap-2 py-16 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin text-brand" />
               Loading 360° customer history...
             </div>
           ) : !profile ? (
-            <div className="border border-border bg-card p-12 text-center text-sm text-muted-foreground">
+            <div className="dashboard-panel p-12 text-center text-sm text-muted-foreground">
               Select a customer from the directory to view their 360° trip history and private notes.
             </div>
           ) : (
             <>
               {/* Profile Header + Lifetime KPI Strip */}
-              <div className="border border-border bg-card p-6">
+              <div className="dashboard-panel p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        <UserCheck className="size-3" />
+                      <span className="inline-flex items-center border border-border bg-background px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {profile.travelerType === 'FOREIGN_NATIONAL'
                           ? 'Foreign National'
                           : 'Local Resident'}
@@ -491,33 +520,30 @@ export function AdminCustomersManager() {
                   </div>
                 </div>
 
-                {/* Computed SQL Lifetime Metrics */}
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="border border-border bg-background/60 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Total Inquiries
-                    </p>
-                    <p className="mt-1 font-serif text-2xl font-bold text-foreground">
-                      {profile.totalInquiries}
-                    </p>
-                  </div>
-                  <div className="border border-border bg-background/60 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Confirmed Bookings
-                    </p>
-                    <p className="mt-1 font-serif text-2xl font-bold text-foreground">
-                      {profile.confirmedBookings}
-                    </p>
-                  </div>
-                  <div className="border border-border bg-background/60 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Completed Lifetime Spend
-                    </p>
-                    <p className="mt-1 font-serif text-2xl font-bold text-brand dark:text-[#f5c542]">
-                      {profile.currency} {profile.totalLifetimeSpend.toLocaleString()}
-                    </p>
-                  </div>
-                </div>
+                {/* Computed SQL Lifetime Metrics (Swipeable on mobile/iPad) */}
+                <SwipeableStatStrip columns={3} className="mt-5">
+                  <DashboardStatCard
+                    label="Total Inquiries"
+                    value={profile.totalInquiries}
+                    detail="Submitted trip & contact requests"
+                    icon={Inbox}
+                    tone="neutral"
+                  />
+                  <DashboardStatCard
+                    label="Confirmed Bookings"
+                    value={profile.confirmedBookings}
+                    detail="Verified Sri Lanka itineraries"
+                    icon={CalendarCheck2}
+                    tone="emerald"
+                  />
+                  <DashboardStatCard
+                    label="Lifetime Spend"
+                    value={`${profile.currency} ${profile.totalLifetimeSpend.toLocaleString()}`}
+                    detail="Completed booking revenue"
+                    icon={Wallet}
+                    tone="gold"
+                  />
+                </SwipeableStatStrip>
 
                 {/* Editable Contact Details & Private Staff Notes (Audit Logged) */}
                 <form onSubmit={handleSaveProfile} className="mt-6 border-t border-border pt-5">
@@ -598,21 +624,21 @@ export function AdminCustomersManager() {
                     />
                   </div>
 
-                  <div className="mt-3 flex justify-end">
+                  <div className="mt-4 flex justify-end">
                     <button
                       type="submit"
                       disabled={savingProfile}
-                      className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+                      className="btn-dash-primary"
                     >
-                      <Save className="size-3.5" />
-                      {savingProfile ? 'Saving...' : 'Save Changes'}
+                      <span>{savingProfile ? 'Saving...' : 'Save Changes'}</span>
+                      <ArrowRight className="size-3.5" />
                     </button>
                   </div>
                 </form>
               </div>
 
               {/* Chronological 360° Timeline */}
-              <div className="border border-border bg-card p-6">
+              <div className="dashboard-panel p-6">
                 <h3 className="font-serif text-lg font-bold text-foreground">
                   360° Chronological Activity ({profile.timeline.length})
                 </h3>

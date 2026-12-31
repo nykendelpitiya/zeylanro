@@ -8,15 +8,20 @@ import {
 } from '@zeylanro/shared';
 import {
   AlertTriangle,
+  ArrowRight,
   Ban,
   CheckCircle2,
   Clock,
   Loader2,
   Mail,
-  Play,
   RefreshCw,
   RotateCw,
 } from 'lucide-react';
+import {
+  DashboardStatCard,
+  SwipeableStatStrip,
+  SwipeableTabStrip,
+} from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   cancelAdminNotification,
   fetchAdminNotifications,
@@ -48,8 +53,26 @@ export function AdminNotificationsManager() {
   }, [statusFilter]);
 
   useEffect(() => {
-    void loadNotifications();
-  }, [loadNotifications]);
+    let cancelled = false;
+    void fetchAdminNotifications(statusFilter)
+      .then((res) => {
+        if (!cancelled) {
+          setData(res);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load email notifications.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [statusFilter]);
 
   const handleResend = async (id: string) => {
     setBusyId(id);
@@ -101,7 +124,7 @@ export function AdminNotificationsManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="dashboard-panel flex flex-col items-center gap-4 p-5 text-center sm:items-start sm:text-left lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="font-serif text-2xl font-bold text-foreground">
             Email Delivery &amp; Scheduled Reminders
@@ -111,85 +134,72 @@ export function AdminNotificationsManager() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             type="button"
             disabled={runningCycle}
             onClick={() => void handleRunCycle()}
-            className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+            className="btn-dash-primary"
           >
+            <span>Run Cron Check Now</span>
             {runningCycle ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Play className="size-3.5" />
+              <ArrowRight className="size-3.5" />
             )}
-            Run Cron Check Now
           </button>
           <button
             type="button"
             onClick={() => void loadNotifications()}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+            className="btn-dash-secondary"
           >
             <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-            Refresh
+            <span>Refresh</span>
           </button>
         </div>
       </div>
 
-      {/* Summary KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="border border-border bg-card p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Sent Successfully
-          </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-            {counts.sent}
-          </p>
-        </div>
-        <div className="border border-border bg-card p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Queued / Scheduled
-          </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-amber-700 dark:text-amber-300">
-            {counts.queued}
-          </p>
-        </div>
-        <div className="border border-border bg-card p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Failed (Retryable)
-          </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-rose-700 dark:text-rose-400">
-            {counts.failed}
-          </p>
-        </div>
-        <div className="border border-border bg-card p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Cancelled
-          </p>
-          <p className="mt-1 font-serif text-2xl font-bold text-muted-foreground">
-            {counts.cancelled}
-          </p>
-        </div>
-      </div>
+      {/* Summary KPI Strip (Horizontally swipeable on mobile & iPad) */}
+      <SwipeableStatStrip columns={4}>
+        <DashboardStatCard
+          label="Sent Successfully"
+          value={counts.sent}
+          detail="Delivered via Brevo SMTP"
+          icon={CheckCircle2}
+          tone="emerald"
+        />
+        <DashboardStatCard
+          label="Queued / Scheduled"
+          value={counts.queued}
+          detail="Awaiting cron dispatch window"
+          icon={Clock}
+          tone="gold"
+        />
+        <DashboardStatCard
+          label="Failed (Retryable)"
+          value={counts.failed}
+          detail="Click Resend to retry delivery"
+          icon={AlertTriangle}
+          tone="rose"
+        />
+        <DashboardStatCard
+          label="Cancelled"
+          value={counts.cancelled}
+          detail="Auto-synced with booking changes"
+          icon={Ban}
+          tone="neutral"
+        />
+      </SwipeableStatStrip>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(['ALL', ...EMAIL_NOTIFICATION_STATUSES] as const).map((st) => (
-          <button
-            key={st}
-            type="button"
-            onClick={() => setStatusFilter(st)}
-            className={cn(
-              'cursor-pointer border px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-              statusFilter === st
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-card text-foreground hover:border-brand hover:text-brand'
-            )}
-          >
-            {st}
-          </button>
-        ))}
-      </div>
+      {/* Swipeable Status Filter Tabs */}
+      <SwipeableTabStrip
+        tabs={(['ALL', ...EMAIL_NOTIFICATION_STATUSES] as const).map((st) => ({
+          id: st,
+          label: st,
+        }))}
+        activeId={statusFilter}
+        onChange={setStatusFilter}
+      />
 
       {cycleMessage && (
         <div className="border border-emerald-600/30 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -204,7 +214,7 @@ export function AdminNotificationsManager() {
       )}
 
       {/* Delivery Log Table */}
-      <div className="overflow-x-auto border border-border bg-card">
+      <div className="dashboard-panel overflow-x-auto">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-16 text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin text-brand" />
@@ -293,25 +303,25 @@ export function AdminNotificationsManager() {
                     </td>
 
                     <td className="whitespace-nowrap px-4 py-3 text-right align-top">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleResend(item.id)}
-                          className="inline-flex cursor-pointer items-center gap-1 border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground hover:border-brand hover:text-brand disabled:opacity-50"
+                          className="btn-dash-secondary !px-2.5 !py-1.5 !text-[11px]"
                         >
                           <RotateCw className={cn('size-3', isBusy && 'animate-spin')} />
-                          Resend
+                          <span>Resend</span>
                         </button>
                         {item.status === 'QUEUED' && (
                           <button
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleCancel(item.id)}
-                            className="inline-flex cursor-pointer items-center gap-1 border border-rose-500/40 bg-background px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300"
+                            className="btn-dash-danger !px-2.5 !py-1.5 !text-[11px]"
                           >
                             <Ban className="size-3" />
-                            Cancel
+                            <span>Cancel</span>
                           </button>
                         )}
                       </div>

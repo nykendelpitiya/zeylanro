@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import {
   STAFF_RESOURCE_STATUSES,
   type ApiSuccessResponse,
@@ -8,12 +9,12 @@ import {
   type TourGuideDto,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   Award,
   Globe,
   Loader2,
   Pencil,
   Phone,
-  Plus,
   Trash2,
   X,
 } from 'lucide-react';
@@ -155,14 +156,14 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
             Manage SLTDA national guides, chauffeur-guides, spoken languages, and specialties.
           </p>
         </div>
-        <Button
+        <button
           type="button"
           onClick={openCreateForm}
-          className="cursor-pointer rounded-none bg-brand text-xs font-semibold uppercase tracking-wider text-white hover:bg-brand/90"
+          className="btn-dash-primary"
         >
-          <Plus className="mr-1.5 size-4" />
-          Add Tour Guide
-        </Button>
+          <span>Add Tour Guide</span>
+          <ArrowRight className="size-3.5" />
+        </button>
       </div>
 
       {error && (
@@ -174,7 +175,7 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 border border-border bg-card p-5 shadow-xs"
+          className="dashboard-panel space-y-4 p-5"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="font-serif text-lg font-bold text-foreground">
@@ -302,12 +303,12 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
       )}
 
       {guides.length === 0 ? (
-        <div className="border border-border bg-card p-10 text-center">
+        <div className="dashboard-panel p-10 text-center">
           <Award className="mx-auto size-8 text-muted-foreground/60" />
           <p className="mt-3 text-sm font-semibold text-foreground">No tour guides registered yet</p>
         </div>
       ) : (
-        <div className="divide-y divide-border border border-border bg-card">
+        <div className="dashboard-panel divide-y divide-border">
           {guides.map((g) => (
             <div
               key={g.id}
@@ -315,9 +316,12 @@ export function GuidesTab({ guides, onGuidesChange }: GuidesTabProps) {
             >
               <div className="flex min-w-0 items-start gap-3.5">
                 {g.photoUrl ? (
-                  <img
+                  <Image
                     src={g.photoUrl}
                     alt={g.fullName}
+                    width={48}
+                    height={48}
+                    unoptimized
                     className="size-12 shrink-0 border border-border object-cover"
                   />
                 ) : (

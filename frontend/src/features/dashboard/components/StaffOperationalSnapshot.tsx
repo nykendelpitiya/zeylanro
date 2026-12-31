@@ -1,18 +1,43 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { BookingDto, InquiryDto } from '@zeylanro/shared';
 import {
   ArrowRight,
   CalendarCheck2,
+  CheckCircle2,
   Inbox,
   Loader2,
+  MessageSquare,
   Users,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { fetchAdminBookings } from '@/lib/bookings-api';
 import { fetchAdminCustomers } from '@/lib/crm-api';
 import { fetchAdminInquiries } from '@/lib/inquiries-api';
+import { cn } from '@/lib/utils';
+import {
+  DASHBOARD_TOOLTIP_ITEM_STYLE,
+  DASHBOARD_TOOLTIP_LABEL_STYLE,
+  DASHBOARD_TOOLTIP_STYLE,
+  SegmentedVerticalBar,
+  ZEYLANRO_CHART_COLORS,
+  ZEYLANRO_SERIES_PALETTE,
+} from './DashboardChartShapes';
+import { DashboardStatCard, SwipeableStatStrip } from './DashboardUiPrimitives';
 
 interface StaffSnapshotState {
   inquiries: InquiryDto[];
@@ -20,26 +45,40 @@ interface StaffSnapshotState {
   totalCustomers: number;
 }
 
+interface StaffOperationalSnapshotProps {
+  overlapBanner?: boolean;
+}
+
+const INQUIRY_STAGE_COLORS = ZEYLANRO_SERIES_PALETTE;
+const TRIP_STATUS_COLORS = [
+  ZEYLANRO_CHART_COLORS.maroon,
+  ZEYLANRO_CHART_COLORS.gold,
+  ZEYLANRO_CHART_COLORS.wine,
+  ZEYLANRO_CHART_COLORS.slate,
+];
+
+const emptySubscribe = () => () => {};
+
 /**
  * Live Operational Snapshot for Travel Coordinators (STAFF role).
- * Displays strictly non-financial operational queues (inquiries, upcoming trips, CRM count)
- * without exposing agency revenue, expenses, or profit figures.
+ * Displays strictly non-financial operational KPIs, Recharts workload charts,
+ * and live coordination queues without exposing agency revenue, expenses, or profit figures.
  */
-export function StaffOperationalSnapshot() {
-  const [mounted, setMounted] = useState(false);
+export function StaffOperationalSnapshot({
+  overlapBanner = false,
+}: StaffOperationalSnapshotProps = {}) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [data, setData] = useState<StaffSnapshotState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
     if (!mounted) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     void Promise.all([
       fetchAdminInquiries({ status: 'ALL', type: 'ALL' }),
@@ -53,6 +92,7 @@ export function StaffOperationalSnapshot() {
           bookings,
           totalCustomers: customers.total,
         });
+        setError(null);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -69,7 +109,12 @@ export function StaffOperationalSnapshot() {
 
   if (!mounted || loading) {
     return (
-      <div className="flex items-center justify-center gap-2 border border-border bg-card py-14 text-xs text-muted-foreground">
+      <div
+        className={cn(
+          'dashboard-panel flex items-center justify-center gap-2 py-14 text-xs text-muted-foreground',
+          overlapBanner && 'relative z-10 mx-3 -mt-11 sm:mx-5 sm:-mt-14'
+        )}
+      >
         <Loader2 className="size-4 animate-spin text-brand" />
         Loading live operational queues...
       </div>
@@ -78,7 +123,7 @@ export function StaffOperationalSnapshot() {
 
   if (error) {
     return (
-      <div className="border border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+      <div className="dashboard-panel border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
         {error}
       </div>
     );
@@ -94,6 +139,24 @@ export function StaffOperationalSnapshot() {
   );
   const completedBookings = data.bookings.filter((b) => b.status === 'COMPLETED');
 
+  const inquiryPipeline = [
+    { status: 'Pending', count: data.inquiries.filter((i) => i.status === 'PENDING').length },
+    { status: 'Reviewing', count: data.inquiries.filter((i) => i.status === 'REVIEWING').length },
+    { status: 'Quoted', count: data.inquiries.filter((i) => i.status === 'QUOTED').length },
+    { status: 'Converted', count: data.inquiries.filter((i) => i.status === 'CONVERTED').length },
+    { status: 'Closed', count: data.inquiries.filter((i) => i.status === 'CLOSED').length },
+  ];
+
+  const tripBreakdown = [
+    { name: 'Confirmed', value: data.bookings.filter((b) => b.status === 'CONFIRMED').length },
+    { name: 'In Progress', value: data.bookings.filter((b) => b.status === 'IN_PROGRESS').length },
+    { name: 'Completed', value: completedBookings.length },
+    { name: 'Cancelled', value: data.bookings.filter((b) => b.status === 'CANCELLED').length },
+  ].filter((d) => d.value > 0);
+
+  const customQuoteCount = data.inquiries.filter((i) => i.inquiryType === 'CUSTOM_QUOTE').length;
+  const contactMsgCount = data.inquiries.filter((i) => i.inquiryType === 'GENERAL_CONTACT').length;
+
   const recentInquiries = data.inquiries.slice(0, 5);
   const nextDepartures = [...upcomingBookings]
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -101,87 +164,157 @@ export function StaffOperationalSnapshot() {
 
   return (
     <div className="space-y-6">
-      {/* Live Non-Financial Operational KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            New / Pending Inquiries
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-brand dark:text-[#f5c542]">
-            {pendingInquiries.length}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {data.inquiries.length} total inquiries in inbox
-          </p>
-        </div>
-
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Upcoming Confirmed Trips
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-foreground">
-            {upcomingBookings.length}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Confirmed &amp; in-progress departures
-          </p>
-        </div>
-
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Completed Trips
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-            {completedBookings.length}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Successfully completed itineraries
-          </p>
-        </div>
-
-        <div className="border border-border bg-card p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Total Customers in CRM
-          </p>
-          <p className="mt-1.5 font-serif text-2xl font-bold text-foreground">
-            {data.totalCustomers}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Deduplicated 360° traveler profiles
-          </p>
-        </div>
-      </div>
+      {/* Live Non-Financial Operational KPI Strip (Overlapping Banner + Swipeable on Mobile/iPad) */}
+      <SwipeableStatStrip
+        columns={4}
+        className={cn(overlapBanner && 'relative z-10 -mt-11 sm:-mt-14 xl:px-5')}
+      >
+        <DashboardStatCard
+          label="Pending Inquiries"
+          value={pendingInquiries.length}
+          detail={`${data.inquiries.length} total inquiries in inbox`}
+          icon={Inbox}
+          tone="brand"
+        />
+        <DashboardStatCard
+          label="Upcoming Trips"
+          value={upcomingBookings.length}
+          detail="Confirmed & in-progress departures"
+          icon={CalendarCheck2}
+          tone="gold"
+        />
+        <DashboardStatCard
+          label="Completed Trips"
+          value={completedBookings.length}
+          detail="Successfully completed itineraries"
+          icon={CheckCircle2}
+          tone="emerald"
+        />
+        <DashboardStatCard
+          label="CRM Travelers"
+          value={data.totalCustomers}
+          detail="Deduplicated 360° traveler profiles"
+          icon={Users}
+          tone="neutral"
+        />
+      </SwipeableStatStrip>
 
       {/* Quick Action Bar */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Link
-          href="/dashboard/inquiries"
-          className="inline-flex items-center gap-1.5 bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white"
-        >
-          <Inbox className="size-3.5" />
-          Open Inquiries
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:justify-start">
+        <Link href="/dashboard/inquiries" className="btn-dash-primary">
+          <span>Open Inquiries</span>
           <ArrowRight className="size-3.5" />
         </Link>
-        <Link
-          href="/dashboard/bookings"
-          className="inline-flex items-center gap-1.5 border border-border bg-card px-4 py-2 text-xs font-semibold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand"
-        >
+        <Link href="/dashboard/messages" className="btn-dash-secondary">
+          <MessageSquare className="size-3.5" />
+          <span>Contact Messages</span>
+        </Link>
+        <Link href="/dashboard/bookings" className="btn-dash-secondary">
           <CalendarCheck2 className="size-3.5" />
-          View Bookings
+          <span>View Bookings</span>
         </Link>
-        <Link
-          href="/dashboard/customers"
-          className="inline-flex items-center gap-1.5 border border-border bg-card px-4 py-2 text-xs font-semibold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand"
-        >
+        <Link href="/dashboard/customers" className="btn-dash-secondary">
           <Users className="size-3.5" />
-          Open CRM
+          <span>Open CRM</span>
         </Link>
+      </div>
+
+      {/* Live Operational Workload Charts (Non-Financial) */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        {/* Inquiry Workload by Status */}
+        <div className="dashboard-panel p-5 xl:col-span-7">
+          <div className="flex flex-col items-center justify-between gap-2 border-b border-border pb-3 text-center sm:flex-row sm:text-left">
+            <div>
+              <h3 className="font-serif text-lg font-bold text-foreground">
+                Inquiry Workload by Status
+              </h3>
+              <p className="text-[11px] text-muted-foreground">
+                {customQuoteCount} Smart Trip Planner quotes · {contactMsgCount} Contact Us messages
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 h-64 w-full">
+            <ResponsiveContainer width="100%" height={256}>
+              <BarChart
+                data={inquiryPipeline}
+                margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e0db" />
+                <XAxis dataKey="status" tick={{ fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={DASHBOARD_TOOLTIP_STYLE}
+                  labelStyle={DASHBOARD_TOOLTIP_LABEL_STYLE}
+                  itemStyle={DASHBOARD_TOOLTIP_ITEM_STYLE}
+                  cursor={{ fill: 'rgba(123, 30, 40, 0.06)' }}
+                />
+                <Bar dataKey="count" name="Inquiries" shape={<SegmentedVerticalBar />}>
+                  {inquiryPipeline.map((entry, idx) => (
+                    <Cell
+                      key={entry.status}
+                      fill={INQUIRY_STAGE_COLORS[idx % INQUIRY_STAGE_COLORS.length]}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Trip Lifecycle Breakdown */}
+        <div className="dashboard-panel p-5 xl:col-span-5">
+          <div className="border-b border-border pb-3 text-center sm:text-left">
+            <h3 className="font-serif text-lg font-bold text-foreground">
+              Trip Lifecycle Breakdown
+            </h3>
+            <p className="text-[11px] text-muted-foreground">
+              Distribution of active, completed &amp; cancelled tours.
+            </p>
+          </div>
+
+          {tripBreakdown.length === 0 ? (
+            <div className="flex h-64 items-center justify-center text-xs text-muted-foreground">
+              No bookings recorded yet.
+            </div>
+          ) : (
+            <div className="mt-4 h-64 w-full">
+              <ResponsiveContainer width="100%" height={256}>
+                <PieChart>
+                  <Pie
+                    data={tripBreakdown}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="46%"
+                    innerRadius={48}
+                    outerRadius={80}
+                    paddingAngle={2}
+                  >
+                    {tripBreakdown.map((entry, idx) => (
+                      <Cell
+                        key={entry.name}
+                        fill={TRIP_STATUS_COLORS[idx % TRIP_STATUS_COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={DASHBOARD_TOOLTIP_STYLE}
+                    labelStyle={DASHBOARD_TOOLTIP_LABEL_STYLE}
+                    itemStyle={DASHBOARD_TOOLTIP_ITEM_STYLE}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Two-Column Live Coordination Queues */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Recent Inquiries */}
-        <div className="border border-border bg-card p-5">
+        <div className="dashboard-panel p-5">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="font-serif text-lg font-bold text-foreground">
               Recent Inquiries
@@ -224,7 +357,7 @@ export function StaffOperationalSnapshot() {
         </div>
 
         {/* Upcoming Confirmed Trips */}
-        <div className="border border-border bg-card p-5">
+        <div className="dashboard-panel p-5">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="font-serif text-lg font-bold text-foreground">
               Upcoming Confirmed Trips

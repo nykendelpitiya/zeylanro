@@ -9,6 +9,7 @@ import {
 } from '@zeylanro/shared';
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   Calendar,
   Car,
@@ -19,6 +20,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import {
   assignAdminBookingResources,
   fetchAdminBookings,
@@ -86,14 +88,51 @@ export function AdminBookingsManager() {
   }, [availStart, availEnd]);
 
   useEffect(() => {
-    void loadBookings();
-  }, [loadBookings]);
+    let cancelled = false;
+    void fetchAdminBookings(statusFilter)
+      .then((data) => {
+        if (!cancelled) {
+          setBookings(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load bookings.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [statusFilter]);
 
   useEffect(() => {
-    if (activeTab === 'availability') {
-      void loadAvailability();
+    if (activeTab !== 'availability' || !availStart || !availEnd || availEnd < availStart) {
+      return;
     }
-  }, [activeTab, loadAvailability]);
+    let cancelled = false;
+    void fetchResourceAvailability(availStart, availEnd)
+      .then((data) => {
+        if (!cancelled) {
+          setAvailability(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to check live availability.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAvailLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, availStart, availEnd]);
 
   // Refresh availability options whenever the inline assignment dates change
   useEffect(() => {
@@ -152,8 +191,8 @@ export function AdminBookingsManager() {
   return (
     <div className="space-y-6">
       {/* Header & Tabs */}
-      <div className="flex flex-col gap-4 border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="text-center sm:text-left">
           <h1 className="font-serif text-2xl font-bold text-foreground">
             Confirmed Bookings &amp; Live Resource Schedule
           </h1>
@@ -162,32 +201,14 @@ export function AdminBookingsManager() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('bookings')}
-            className={cn(
-              'cursor-pointer border px-4 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'bookings'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-muted-foreground hover:text-foreground'
-            )}
-          >
-            Bookings ({bookings.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('availability')}
-            className={cn(
-              'cursor-pointer border px-4 py-2 text-xs font-semibold uppercase tracking-wider',
-              activeTab === 'availability'
-                ? 'border-brand bg-brand text-white'
-                : 'border-border bg-background text-muted-foreground hover:text-foreground'
-            )}
-          >
-            Live Availability
-          </button>
-        </div>
+        <SwipeableTabStrip
+          tabs={[
+            { id: 'bookings' as const, label: 'Bookings', count: bookings.length, icon: Calendar },
+            { id: 'availability' as const, label: 'Live Availability', icon: Car },
+          ]}
+          activeId={activeTab}
+          onChange={setActiveTab}
+        />
       </div>
 
       {error && (
@@ -200,42 +221,33 @@ export function AdminBookingsManager() {
       {/* ── TAB 1: BOOKINGS LIST ──────────────────────────────────────────── */}
       {activeTab === 'bookings' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {(['ALL', ...BOOKING_LIFECYCLE_STATUSES] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={cn(
-                    'cursor-pointer border px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider',
-                    statusFilter === st
-                      ? 'border-brand bg-brand text-white'
-                      : 'border-border bg-card text-muted-foreground hover:border-brand/50 hover:text-foreground'
-                  )}
-                >
-                  {st.replace('_', ' ')}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <SwipeableTabStrip
+              tabs={(['ALL', ...BOOKING_LIFECYCLE_STATUSES] as const).map((st) => ({
+                id: st,
+                label: st.replace('_', ' '),
+              }))}
+              activeId={statusFilter}
+              onChange={setStatusFilter}
+            />
 
             <button
               type="button"
               onClick={() => void loadBookings()}
-              className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+              className="btn-dash-secondary w-fit shrink-0"
             >
               <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
-              Refresh
+              <span>Refresh</span>
             </button>
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center gap-2 border border-border bg-card py-14 text-xs text-muted-foreground">
+            <div className="dashboard-panel flex items-center justify-center gap-2 py-14 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin text-brand" />
               Loading confirmed bookings...
             </div>
           ) : bookings.length === 0 ? (
-            <div className="border border-border bg-card p-12 text-center">
+            <div className="dashboard-panel p-12 text-center">
               <Calendar className="mx-auto size-8 text-muted-foreground/50" />
               <p className="mt-3 text-sm font-semibold text-foreground">No bookings yet</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -249,7 +261,7 @@ export function AdminBookingsManager() {
                 const isEditing = editingBookingId === b.id;
 
                 return (
-                  <article key={b.id} className="border border-border bg-card p-5 shadow-xs">
+                  <article key={b.id} className="dashboard-panel p-5">
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -341,12 +353,12 @@ export function AdminBookingsManager() {
                         {b.largeBags + b.mediumBags + b.cabinBags} bags
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         {!isClosed && (
                           <button
                             type="button"
                             onClick={() => (isEditing ? setEditingBookingId(null) : openAssignPanel(b))}
-                            className="cursor-pointer border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-brand hover:text-brand"
+                            className="btn-dash-secondary"
                           >
                             {isEditing ? 'Close Editor' : 'Assign / Change Team'}
                           </button>
@@ -355,7 +367,7 @@ export function AdminBookingsManager() {
                           <button
                             type="button"
                             onClick={() => void handleStatusChange(b.id, 'IN_PROGRESS')}
-                            className="cursor-pointer bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                            className="btn-dash-primary"
                           >
                             Start Trip
                           </button>
@@ -365,14 +377,14 @@ export function AdminBookingsManager() {
                             <button
                               type="button"
                               onClick={() => void handleStatusChange(b.id, 'COMPLETED')}
-                              className="cursor-pointer bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                              className="btn-dash-primary"
                             >
                               Mark Completed
                             </button>
                             <button
                               type="button"
                               onClick={() => void handleStatusChange(b.id, 'CANCELLED')}
-                              className="cursor-pointer border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300"
+                              className="btn-dash-danger"
                             >
                               Cancel &amp; Free Team
                             </button>
@@ -469,10 +481,14 @@ export function AdminBookingsManager() {
                             type="button"
                             disabled={savingAssign}
                             onClick={() => void handleSaveAssignment(b.id)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                            className="btn-dash-primary"
                           >
-                            {savingAssign && <Loader2 className="size-3.5 animate-spin" />}
-                            Save Assignment
+                            <span>Save Assignment</span>
+                            {savingAssign ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <ArrowRight className="size-3.5" />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -488,7 +504,7 @@ export function AdminBookingsManager() {
       {/* ── TAB 2: LIVE DRIVER, VEHICLE & GUIDE AVAILABILITY MATRIX ───────── */}
       {activeTab === 'availability' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-end gap-4 border border-border bg-card p-5">
+          <div className="dashboard-panel flex flex-wrap items-end gap-4 p-5">
             <div>
               <label className="block text-xs font-semibold text-foreground">From Date</label>
               <input
@@ -511,17 +527,21 @@ export function AdminBookingsManager() {
             <button
               type="button"
               onClick={() => void loadAvailability()}
-              className="inline-flex cursor-pointer items-center gap-1.5 bg-brand px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white"
+              className="btn-dash-primary"
             >
-              {availLoading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
-              Check Availability
+              <span>Check Availability</span>
+              {availLoading ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ArrowRight className="size-3.5" />
+              )}
             </button>
           </div>
 
           {availability && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Drivers Column */}
-              <div className="border border-border bg-card p-5">
+              <div className="dashboard-panel p-5">
                 <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-foreground">
                   <UserCheck className="size-4 text-brand dark:text-[#f5c542]" />
                   Drivers ({availability.drivers.filter((d) => d.available).length}/{availability.drivers.length} Free)
@@ -566,7 +586,7 @@ export function AdminBookingsManager() {
               </div>
 
               {/* Vehicles Column */}
-              <div className="border border-border bg-card p-5">
+              <div className="dashboard-panel p-5">
                 <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-foreground">
                   <Car className="size-4 text-brand dark:text-[#f5c542]" />
                   Vehicles ({availability.vehicles.filter((v) => v.available).length}/{availability.vehicles.length} Free)
@@ -618,7 +638,7 @@ export function AdminBookingsManager() {
               </div>
 
               {/* Guides Column */}
-              <div className="border border-border bg-card p-5">
+              <div className="dashboard-panel p-5">
                 <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-foreground">
                   <Award className="size-4 text-brand dark:text-[#f5c542]" />
                   Tour Guides ({availability.guides.filter((g) => g.available).length}/{availability.guides.length} Free)

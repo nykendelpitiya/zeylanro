@@ -12,6 +12,7 @@ import {
   type VehicleStatus,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   Briefcase,
   CalendarClock,
   Car,
@@ -272,14 +273,14 @@ export function VehiclesTab({ vehicles, onVehiclesChange }: VehiclesTabProps) {
             Manage passenger/luggage capacities, vehicle photos, and scheduled service date blocks.
           </p>
         </div>
-        <Button
+        <button
           type="button"
           onClick={openCreateForm}
-          className="cursor-pointer rounded-none bg-brand text-xs font-semibold uppercase tracking-wider text-white hover:bg-brand/90"
+          className="btn-dash-primary"
         >
-          <Plus className="mr-1.5 size-4" />
-          Add Vehicle
-        </Button>
+          <span>Add Vehicle</span>
+          <ArrowRight className="size-3.5" />
+        </button>
       </div>
 
       {error && (
@@ -292,7 +293,7 @@ export function VehiclesTab({ vehicles, onVehiclesChange }: VehiclesTabProps) {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 border border-border bg-card p-5 shadow-xs"
+          className="dashboard-panel space-y-4 p-5"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h3 className="font-serif text-lg font-bold text-foreground">
@@ -500,7 +501,7 @@ export function VehiclesTab({ vehicles, onVehiclesChange }: VehiclesTabProps) {
 
       {/* Vehicles List */}
       {vehicles.length === 0 ? (
-        <div className="border border-border bg-card p-10 text-center">
+        <div className="dashboard-panel p-10 text-center">
           <Car className="mx-auto size-8 text-muted-foreground/60" />
           <p className="mt-3 text-sm font-semibold text-foreground">No vehicles added yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -513,7 +514,7 @@ export function VehiclesTab({ vehicles, onVehiclesChange }: VehiclesTabProps) {
             const blocks = v.activeMaintenanceBlocks ?? [];
             const isMaintenanceOpen = maintenanceVehicleId === v.id;
             return (
-              <div key={v.id} className="border border-border bg-card">
+              <div key={v.id} className="dashboard-panel">
                 <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-4">
                     <div className="h-16 w-24 shrink-0 overflow-hidden border border-border bg-muted">

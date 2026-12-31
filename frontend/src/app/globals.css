@@ -529,3 +529,341 @@ html {
   border-color: #f29ea7;
   box-shadow: 0 22px 46px -16px rgba(0, 0, 0, 0.85);
 }
+
+/* ============================================================================
+   ZEYLANRO ADMIN DASHBOARD DESIGN SYSTEM (Strictly Isolated)
+   Scoped to `.admin-dashboard-theme` so public website styles are never affected.
+   Update these variables in one place to restyle the entire Admin Dashboard.
+   ============================================================================ */
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-dashboard-theme {
+  /* Dedicated Admin Dashboard Colour Theme */
+  --dash-canvas: #f5f2f2;
+  --dash-surface: #ffffff;
+  --dash-border: #e6dcdf;
+  --dash-primary: #7b1e28;
+  --dash-primary-dark: #5e151d;
+  --dash-accent: #c99738;
+  --dash-sidebar-bg: #68141e;
+  --dash-sidebar-border: #4e0e16;
+
+  /* Dedicated Admin Dashboard Shadows */
+  --dash-shadow-offset: #7b1e28;
+  --dash-shadow-hover: #7b1e28;
+  --dash-shadow-ambient: rgba(26, 12, 14, 0.16);
+  --dash-shadow-ambient-hover: rgba(26, 12, 14, 0.22);
+  --dash-card-shadow:
+    4px 4px 0 0 var(--dash-shadow-offset),
+    0 12px 26px -14px var(--dash-shadow-ambient);
+  --dash-card-shadow-hover:
+    5px 5px 0 0 var(--dash-shadow-hover),
+    0 16px 32px -14px var(--dash-shadow-ambient-hover);
+  --dash-btn-shadow: #4d1017;
+  --dash-btn-secondary-shadow: rgba(123, 30, 40, 0.18);
+  --dash-btn-secondary-shadow-hover: rgba(123, 30, 40, 0.34);
+}
+
+.dark .admin-dashboard-theme {
+  --dash-canvas: #120e0f;
+  --dash-surface: #1b1517;
+  --dash-border: #332629;
+  --dash-primary: #8e2330;
+  --dash-primary-dark: #681720;
+  --dash-accent: #f5c542;
+  --dash-sidebar-bg: #4b0f17;
+  --dash-sidebar-border: #340910;
+
+  --dash-shadow-offset: #c99738;
+  --dash-shadow-hover: #f5c542;
+  --dash-shadow-ambient: rgba(0, 0, 0, 0.7);
+  --dash-shadow-ambient-hover: rgba(0, 0, 0, 0.85);
+  --dash-card-shadow:
+    4px 4px 0 0 var(--dash-shadow-offset),
+    0 14px 30px -14px var(--dash-shadow-ambient);
+  --dash-card-shadow-hover:
+    5px 5px 0 0 var(--dash-shadow-hover),
+    0 18px 36px -14px var(--dash-shadow-ambient-hover);
+  --dash-btn-shadow: #380b10;
+  --dash-btn-secondary-shadow: rgba(201, 151, 56, 0.24);
+  --dash-btn-secondary-shadow-hover: rgba(245, 197, 66, 0.4);
+}
+
+/* Dashboard Card, Table & Form Container Surface */
+.admin-dashboard-theme .dashboard-panel {
+  border: 1px solid color-mix(in srgb, var(--dash-border) 95%, transparent);
+  background-color: var(--dash-surface);
+  box-shadow: var(--dash-card-shadow);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+/* Dashboard KPI Stat Card (Exact Shared Offset Shadow + Hover Lift) */
+.admin-dashboard-theme .dashboard-kpi-card {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--dash-border) 95%, transparent);
+  background-color: var(--dash-surface);
+  box-shadow: var(--dash-card-shadow);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.admin-dashboard-theme .dashboard-kpi-card:hover {
+  transform: translate(-1px, -1px);
+  border-color: color-mix(in srgb, var(--dash-primary) 55%, var(--dash-border));
+  box-shadow: var(--dash-card-shadow-hover);
+}
+
+.dark .admin-dashboard-theme .dashboard-kpi-card:hover {
+  border-color: rgba(245, 197, 66, 0.5);
+}
+
+/* Standardized Architectural Admin Dashboard Buttons */
+@layer components {
+  .admin-dashboard-theme .btn-dash-primary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background-color: var(--dash-primary);
+    color: #ffffff;
+    border: 1.5px solid var(--dash-surface);
+    box-shadow: -4px -4px 0 0 var(--dash-btn-shadow);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.55rem 1.05rem;
+    cursor: pointer;
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease;
+  }
+
+  .admin-dashboard-theme .btn-dash-primary:hover:not(:disabled) {
+    background-color: var(--dash-primary-dark);
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: -2.5px -2.5px 0 0 var(--dash-accent);
+  }
+
+  .admin-dashboard-theme .btn-dash-primary:active:not(:disabled) {
+    transform: translate(-4px, -4px);
+    box-shadow: 0 0 0 0 var(--dash-accent);
+  }
+
+  .admin-dashboard-theme .btn-dash-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .admin-dashboard-theme .btn-dash-secondary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background-color: var(--dash-surface);
+    color: var(--foreground);
+    border: 1px solid var(--dash-border);
+    box-shadow: -3px -3px 0 0 var(--dash-btn-secondary-shadow);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.95rem;
+    cursor: pointer;
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .admin-dashboard-theme .btn-dash-secondary:hover:not(:disabled) {
+    border-color: var(--dash-primary);
+    color: var(--dash-primary);
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: -1.5px -1.5px 0 0 var(--dash-btn-secondary-shadow-hover);
+  }
+
+  .dark .admin-dashboard-theme .btn-dash-secondary:hover:not(:disabled) {
+    border-color: var(--dash-accent);
+    color: var(--dash-accent);
+  }
+
+  .admin-dashboard-theme .btn-dash-secondary:active:not(:disabled) {
+    transform: translate(-3px, -3px);
+    box-shadow: 0 0 0 0 var(--dash-btn-secondary-shadow-hover);
+  }
+
+  .admin-dashboard-theme .btn-dash-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .admin-dashboard-theme .btn-dash-danger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background-color: #be123c;
+    color: #ffffff;
+    border: 1.5px solid var(--dash-surface);
+    box-shadow: -3.5px -3.5px 0 0 #6c0820;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease;
+  }
+
+  .admin-dashboard-theme .btn-dash-danger:hover:not(:disabled) {
+    background-color: #9f1239;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: -2px -2px 0 0 #4c0519;
+  }
+
+  .admin-dashboard-theme .btn-dash-danger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ============================================================================
+   HORALO-INSPIRED GPU MOTION SYSTEM (Shared across Public Site & Admin Dashboard)
+   - GPU-composited properties only (transform & opacity) for 60fps zero-lag
+   - 3D perspective card reveals on desktop, lightweight glide on mobile
+   - Spatial 2D stagger via --horalo-delay custom property
+   - Full prefers-reduced-motion support
+   ============================================================================ */
+
+:root {
+  --ease-horalo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-horalo-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+@keyframes horalo-view-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes horalo-card-enter {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, 24px, 0) rotateX(6deg) scale(0.974);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes horalo-card-enter-mobile {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes horalo-heading-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes horalo-row-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-horalo-view {
+  animation: horalo-view-enter 480ms var(--ease-horalo) both;
+}
+
+/* Below-the-fold elements waiting for IntersectionObserver reveal */
+.horalo-pending {
+  opacity: 0;
+}
+
+/* Active GPU entrance states (automatically cleaned up after completion) */
+.horalo-enter-card {
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+  animation: horalo-card-enter 720ms var(--ease-horalo) var(--horalo-delay, 0ms) both;
+}
+
+.horalo-enter-heading {
+  will-change: transform, opacity;
+  animation: horalo-heading-enter 600ms var(--ease-horalo) var(--horalo-delay, 0ms) both;
+}
+
+.horalo-enter-row {
+  will-change: transform, opacity;
+  animation: horalo-row-enter 420ms var(--ease-horalo) var(--horalo-delay, 0ms) both;
+}
+
+@media (max-width: 768px) {
+  .horalo-enter-card {
+    animation-name: horalo-card-enter-mobile;
+    animation-duration: 500ms;
+  }
+}
+
+/* Tactile icon pulse on button press (inspired by Horalo Ao pulse) */
+.btn-dash-primary:active:not(:disabled) svg,
+.btn-dash-secondary:active:not(:disabled) svg,
+.btn-architectural:active:not(:disabled) svg {
+  transform: scale(0.84);
+  transition: transform 180ms var(--ease-horalo-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-horalo-view,
+  .horalo-enter-card,
+  .horalo-enter-heading,
+  .horalo-enter-row {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .horalo-pending {
+    opacity: 1 !important;
+  }
+}

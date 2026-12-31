@@ -11,6 +11,7 @@ import {
   type NearbyPlaceDto,
 } from '@zeylanro/shared';
 import {
+  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -27,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { SwipeableTabStrip } from '@/features/dashboard/components/DashboardUiPrimitives';
 import { ApiClientError, apiFetch } from '@/services/api-client';
 import { CmsImageUploadField } from './CmsImageUploadField';
 
@@ -349,57 +351,39 @@ export function DestinationsCmsManager({
   return (
     <div className="space-y-6">
       {/* Header & Tabs */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-serif text-2xl font-bold text-foreground sm:text-3xl">
-            Destinations &amp; Drive Routes CMS
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage Sri Lanka destinations, publish statuses, and predefined inter-city
-            drive times.
-          </p>
+      <div className="dashboard-panel space-y-4 p-5">
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+          <div>
+            <h1 className="font-serif text-2xl font-bold text-foreground sm:text-3xl">
+              Destinations &amp; Drive Routes CMS
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Manage Sri Lanka destinations, publish statuses, and predefined inter-city
+              drive times.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={openCreate}
+              className="btn-dash-primary"
+            >
+              <span>Add Destination</span>
+              <ArrowRight className="size-3.5" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            onClick={openCreate}
-            className="btn-architectural h-10 cursor-pointer rounded-none bg-brand px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-brand-dark"
-          >
-            <Plus className="mr-1.5 size-4" />
-            Add Destination
-          </Button>
-        </div>
-      </div>
-
-      {/* Tab Switcher */}
-      <div className="flex border-b border-border">
-        <button
-          type="button"
-          onClick={() => setActiveTab('destinations')}
-          className={cn(
-            'inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors',
-            activeTab === 'destinations'
-              ? 'border-brand text-brand dark:border-[#f5c542] dark:text-[#fce7a2]'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <MapPin className="size-3.5" />
-          Destinations ({destinations.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('routes')}
-          className={cn(
-            'inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors',
-            activeTab === 'routes'
-              ? 'border-brand text-brand dark:border-[#f5c542] dark:text-[#fce7a2]'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          )}
-        >
-          <RouteIcon className="size-3.5" />
-          Predefined Drive Routes ({routes.length})
-        </button>
+        {/* Swipeable Tab Switcher */}
+        <SwipeableTabStrip
+          tabs={[
+            { id: 'destinations' as const, label: 'Destinations', count: destinations.length, icon: MapPin },
+            { id: 'routes' as const, label: 'Predefined Drive Routes', count: routes.length, icon: RouteIcon },
+          ]}
+          activeId={activeTab}
+          onChange={setActiveTab}
+        />
       </div>
 
       {/* Feedback Alerts */}
@@ -419,7 +403,7 @@ export function DestinationsCmsManager({
       {showForm && (
         <form
           onSubmit={handleSaveDestination}
-          className="space-y-5 border border-brand/30 bg-card p-6 shadow-sm"
+          className="dashboard-panel space-y-5 border-brand/30 p-6"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-serif text-xl font-bold text-foreground">
@@ -824,7 +808,7 @@ export function DestinationsCmsManager({
 
       {/* TAB 1: DESTINATIONS TABLE */}
       {activeTab === 'destinations' && (
-        <div className="overflow-x-auto border border-border bg-card">
+        <div className="dashboard-panel overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
@@ -951,7 +935,7 @@ export function DestinationsCmsManager({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveRoute}
-            className="grid gap-4 border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-5"
+            className="dashboard-panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5"
           >
             <div>
               <label className="mb-1 block text-xs font-semibold">Origin *</label>
@@ -1035,7 +1019,7 @@ export function DestinationsCmsManager({
             </div>
           </form>
 
-          <div className="overflow-x-auto border border-border bg-card">
+          <div className="dashboard-panel overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 <tr>

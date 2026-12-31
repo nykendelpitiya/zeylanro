@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { PublicQuotationViewDto } from '@zeylanro/shared';
 import {
@@ -41,12 +42,13 @@ export function PublicQuotationClient({ token }: PublicQuotationClientProps) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     fetchPublicQuotationByToken(token)
       .then((data) => {
-        if (!cancelled) setQuote(data);
+        if (!cancelled) {
+          setQuote(data);
+          setError(null);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -294,10 +296,13 @@ export function PublicQuotationClient({ token }: PublicQuotationClientProps) {
                   <div className="overflow-hidden border border-border bg-card">
                     <div className="relative flex h-52 w-full items-center justify-center overflow-hidden border-b border-border/60 bg-background p-3">
                       {quote.assignedDriver.photoUrl ? (
-                        <img
+                        <Image
                           src={quote.assignedDriver.photoUrl}
                           alt={quote.assignedDriver.fullName}
-                          className="h-full w-full object-contain"
+                          fill
+                          unoptimized
+                          sizes="(max-width: 768px) 100vw, 320px"
+                          className="object-contain p-3"
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center bg-brand/[0.04] text-brand/60 dark:text-[#f5c542]/60">
@@ -331,10 +336,13 @@ export function PublicQuotationClient({ token }: PublicQuotationClientProps) {
                   <div className="overflow-hidden border border-border bg-card">
                     <div className="relative flex h-52 w-full items-center justify-center overflow-hidden border-b border-border/60 bg-background p-3">
                       {quote.assignedGuide.photoUrl ? (
-                        <img
+                        <Image
                           src={quote.assignedGuide.photoUrl}
                           alt={quote.assignedGuide.fullName}
-                          className="h-full w-full object-contain"
+                          fill
+                          unoptimized
+                          sizes="(max-width: 768px) 100vw, 320px"
+                          className="object-contain p-3"
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center bg-brand/[0.04] text-brand/60 dark:text-[#f5c542]/60">
