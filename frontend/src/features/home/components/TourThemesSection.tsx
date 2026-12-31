@@ -41,8 +41,12 @@ export function TourThemesSection() {
           {TRAVEL_THEMES.map((theme) => (
             <div
               key={theme.id}
-              className="group relative isolate flex min-h-[260px] flex-col justify-end overflow-hidden rounded-none border border-white/15 p-6 text-white shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:border-[#f5c542]/80 hover:shadow-lg lg:min-h-0 lg:flex-1 lg:hover:flex-[1.75]"
+              className="group relative isolate flex min-h-[260px] flex-col justify-end overflow-hidden rounded-none border border-white/15 p-6 text-white shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-lg lg:min-h-0 lg:flex-1 lg:hover:flex-[1.75]"
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-[#f5c542]"
+              />
               {/* Card Background Image + Fallback Gradient */}
               <AdaptiveImage
                 image={theme.image}
@@ -69,12 +73,6 @@ export function TourThemesSection() {
                   </EditorialLinkButton>
                 </div>
               </div>
-
-              {/* Consistent Maroon-Gold Bottom Accent Line on Hover */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              />
             </div>
           ))}
         </div>

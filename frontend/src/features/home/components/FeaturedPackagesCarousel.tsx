@@ -100,9 +100,9 @@ export function FeaturedPackagesCarousel({
                 key={`${pkg.id}-${idx}`}
                 className="w-[calc(100%/var(--visible))] shrink-0 px-3.5"
               >
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-t-[9999px] rounded-b-xl border border-brand/25 bg-brand text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#f5c542]/80 hover:shadow-lg">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-t-[9999px] rounded-b-xl border border-brand/25 bg-brand text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                   {/* Full-Arch Top Photo */}
-                  <div className="relative h-56 w-full overflow-hidden rounded-t-[9999px] bg-[#1a0709] sm:h-60">
+                  <div className="relative h-56 w-full overflow-hidden rounded-t-[9999px] border-x-[3px] border-t-[3px] border-[#f5c542] bg-[#1a0709] sm:h-60">
                     <AdaptiveImage
                       image={pkg.image}
                       sizes="(max-width: 640px) 70vw, (max-width: 1024px) 50vw, 33vw"
@@ -157,12 +157,6 @@ export function FeaturedPackagesCarousel({
                       </EditorialLinkButton>
                     </div>
                   </div>
-
-                  {/* Consistent Maroon-Gold Bottom Accent Line on Hover */}
-                  <div
-                    aria-hidden="true"
-                    className="h-0.5 w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  />
                 </article>
               </div>
             ))}

@@ -32,6 +32,7 @@ export function FleetPreviewSection() {
             key={vehicle.id}
             className="card-architectural group flex flex-col overflow-visible"
           >
+            <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
             {/* 3D Pop-Out Wrapped Ribbon Banner */}
             <div className="pointer-events-none absolute top-3.5 -left-2 z-20">
               <div className="relative flex items-center border-y border-[#f5c542]/75 bg-gradient-to-r from-[#5e151d] via-brand to-[#8e2330] py-1.5 pr-6 pl-4 text-white shadow-[0_8px_18px_rgba(0,0,0,0.32)] [clip-path:polygon(0_0,100%_0,calc(100%-10px)_50%,100%_100%,0_100%)]">
@@ -135,12 +136,6 @@ export function FleetPreviewSection() {
                 </EditorialLinkButton>
               </div>
             </div>
-
-            {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-            />
           </article>
         ))}
       </div>

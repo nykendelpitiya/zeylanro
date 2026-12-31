@@ -110,7 +110,7 @@ export function PublicQuotationClient({ token }: PublicQuotationClientProps) {
         <div className="card-surface overflow-hidden text-center">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
           <div className="p-8 sm:p-10">
             <AlertTriangle className="mx-auto size-9 text-brand dark:text-[#f5c542]" />
@@ -143,7 +143,7 @@ export function PublicQuotationClient({ token }: PublicQuotationClientProps) {
       <div className="card-surface overflow-hidden">
         <div
           aria-hidden="true"
-          className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+          className="h-[3px] w-full bg-[#f5c542]"
         />
         <div className="p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col items-center justify-between gap-4 border-b border-border pb-6 text-center sm:flex-row sm:items-center sm:text-left">

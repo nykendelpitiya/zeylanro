@@ -100,7 +100,7 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
         <div className="relative z-10 -mt-8 overflow-hidden border border-border/90 bg-card shadow-[0_22px_48px_-22px_rgba(24,10,12,0.28)] dark:shadow-[0_24px_52px_-20px_rgba(0,0,0,0.75)]">
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
 
           <div className="grid grid-cols-2 lg:grid-cols-4">
@@ -216,7 +216,7 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
                   </h2>
                 </div>
 
-                <ol className="relative mt-7 space-y-5 before:absolute before:bottom-6 before:left-3 before:top-6 before:hidden before:w-px before:bg-gradient-to-b before:from-brand/50 before:via-[#f5c542]/60 before:to-brand/30 sm:pl-9 sm:before:block">
+                <ol className="relative mt-7 space-y-5 before:absolute before:bottom-6 before:left-3 before:top-6 before:hidden before:w-px before:bg-[#f5c542]/65 sm:pl-9 sm:before:block">
                   {pkg.stops.map((stop) => {
                     const imgAsset = getDestinationImageAsset(
                       stop.destinationSlug,
@@ -237,7 +237,9 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
                           className="absolute -left-[30px] top-7 hidden size-3.5 rounded-full border-2 border-[#f5c542] bg-brand shadow-xs transition-transform duration-300 group-hover:scale-125 sm:block"
                         />
 
-                        <div className="relative flex flex-col overflow-hidden border border-border/85 bg-card shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/70 hover:shadow-[0_18px_36px_-18px_rgba(123,30,40,0.24)] sm:flex-row dark:hover:border-[#f29ea7]">
+                        <div className="card-architectural group overflow-hidden">
+                          <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
+                          <div className="flex flex-col sm:flex-row">
                           {/* Left Destination Thumbnail */}
                           <Link
                             href={`/destinations/${stop.destinationSlug}` as Route}
@@ -279,12 +281,7 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
                               )}
                             </div>
                           </div>
-
-                          {/* Unified Maroon-Gold Bottom Hover Bar */}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-                          />
+                          </div>
                         </div>
                       </li>
                     );
@@ -297,7 +294,7 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
             <section className="overflow-hidden border border-border/90 bg-card shadow-xs">
               <div
                 aria-hidden="true"
-                className="h-[2px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                className="h-[2px] w-full bg-[#f5c542]"
               />
               <div className="grid divide-y divide-border/80 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
                 <div className="p-6 sm:p-7">

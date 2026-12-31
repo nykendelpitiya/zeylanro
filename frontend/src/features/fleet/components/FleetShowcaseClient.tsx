@@ -103,6 +103,7 @@ export function FleetShowcaseClient({ vehicles }: FleetShowcaseClientProps) {
                 key={vehicle.id}
                 className="card-architectural group flex flex-col overflow-visible"
               >
+                <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
                 {/* 3D Pop-Out Ribbon only on All Vehicles view */}
                 {selectedCategory === 'all' && vehicle.idealFor && (
                   <div className="pointer-events-none absolute top-3.5 -left-2 z-20">
@@ -214,12 +215,6 @@ export function FleetShowcaseClient({ vehicles }: FleetShowcaseClientProps) {
                     </EditorialLinkButton>
                   </div>
                 </div>
-
-                {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-                />
               </article>
             );
           })}

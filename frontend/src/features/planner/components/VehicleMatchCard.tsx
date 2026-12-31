@@ -29,7 +29,7 @@ const TIER_STYLES: Record<
     label: 'Best Fit',
     badgeClass:
       'border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300',
-    borderClass: 'border-border hover:border-brand/55',
+    borderClass: 'border-border',
   },
   TIGHT_FIT: {
     label: 'Tight Fit',
@@ -68,12 +68,13 @@ export function VehicleMatchCard({
   return (
     <article
       className={cn(
-        'group relative flex flex-col overflow-visible border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md',
+        'card-architectural group flex flex-col overflow-visible',
         isSelected
-          ? 'border-brand ring-1 ring-brand/30 shadow-md'
+          ? '!border-brand ring-1 ring-brand/30'
           : style.borderClass
       )}
     >
+      <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
       {/* 3D Pop-Out Wrapped Ribbon Matching Site-Wide Vehicle & Destination Ribbons */}
       {isRecommended && (
         <div className="pointer-events-none absolute top-3.5 -left-2 z-20">
@@ -227,12 +228,6 @@ export function VehicleMatchCard({
           )}
         </div>
       </div>
-
-      {/* Consistent Site-Wide Maroon-Gold Bottom Hover Accent */}
-      <div
-        aria-hidden="true"
-        className="h-0.5 w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
     </article>
   );
 }

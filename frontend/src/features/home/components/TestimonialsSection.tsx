@@ -46,10 +46,6 @@ export function TestimonialsSection() {
                   fallbackClassName="bg-[radial-gradient(circle_at_75%_25%,rgba(245,197,66,0.28),transparent_55%),linear-gradient(155deg,#6e1b24_0%,#1b070a_100%)]"
                   className="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                />
               </div>
             </div>
 
@@ -64,10 +60,6 @@ export function TestimonialsSection() {
                     fallbackClassName="bg-[linear-gradient(155deg,#21382c_0%,#160709_100%)]"
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  />
                 </div>
               </div>
 
@@ -79,10 +71,6 @@ export function TestimonialsSection() {
                     sizes="(max-width: 640px) 56vw, 340px"
                     fallbackClassName="bg-[linear-gradient(155deg,#4f2a13_0%,#19070a_100%)]"
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-brand via-[#f5c542] to-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
                 </div>
               </div>

@@ -97,11 +97,11 @@ export function DestinationIslandMap({
   const labelBelow = pin.y < 22;
 
   return (
-    <div className="group relative overflow-hidden border border-border/90 bg-card shadow-[0_18px_42px_-20px_rgba(24,10,12,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-brand hover:shadow-[0_22px_46px_-18px_rgba(123,30,40,0.32)] dark:hover:border-[#f29ea7]">
+    <div className="card-surface overflow-hidden">
       {/* Top Maroon-Gold Accent Bar */}
       <div
         aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+        className="h-[3px] w-full bg-[#f5c542]"
       />
 
       {/* Editorial Map Header */}
@@ -251,11 +251,6 @@ export function DestinationIslandMap({
           </div>
         </div>
       </div>
-      {/* Unified Maroon-Gold Bottom Hover Accent Bar */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-      />
     </div>
   );
 }

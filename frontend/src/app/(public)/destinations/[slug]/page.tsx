@@ -158,7 +158,7 @@ export default async function DestinationDetailPage({
           {/* Top Maroon-Gold Signature Accent */}
           <div
             aria-hidden="true"
-            className="h-[3px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+            className="h-[3px] w-full bg-[#f5c542]"
           />
 
           <div className="grid grid-cols-2 lg:grid-cols-4">
@@ -270,7 +270,7 @@ export default async function DestinationDetailPage({
               <div className="overflow-hidden border border-border/90 bg-card shadow-[0_16px_38px_-20px_rgba(24,10,12,0.18)]">
                 <div
                   aria-hidden="true"
-                  className="h-[2px] w-full bg-gradient-to-r from-brand via-[#f5c542] to-brand"
+                  className="h-[2px] w-full bg-[#f5c542]"
                 />
 
                 <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5">
@@ -425,8 +425,9 @@ export default async function DestinationDetailPage({
                 return (
                   <div
                     key={place.name}
-                    className="group relative flex flex-col overflow-hidden border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand/70 hover:shadow-[0_18px_36px_-16px_rgba(123,30,40,0.24)] dark:hover:border-[#f29ea7]"
+                    className="card-architectural group flex flex-col overflow-hidden"
                   >
+                    <div aria-hidden="true" className="h-[3px] w-full bg-[#f5c542]" />
                     {/* Attraction Image Stage */}
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
                       <CatalogImage
@@ -460,12 +461,6 @@ export default async function DestinationDetailPage({
                         <span>{place.distance}</span>
                       </div>
                     </div>
-
-                    {/* Unified Maroon-Gold Hover Hairline */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand via-[#f5c542] to-brand transition-transform duration-300 group-hover:scale-x-100"
-                    />
                   </div>
                 );
               })}
